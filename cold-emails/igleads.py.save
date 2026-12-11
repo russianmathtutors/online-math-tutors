@@ -1,0 +1,68 @@
+import instaloader
+import csv
+import time
+
+# ========== SETTINGS ==========
+USERNAME = "winn.ersworld"
+PASSWORD = "jUrYj96Z5sfh1dQ"
+TARGET_HASHTAG = "dentist"
+MAX_POSTS = 1000
+CSV_FILENAME = f"{TARGET_HASHTAG}_posts.csv"
+
+# ========== LOGIN HANDLING ==========
+L = instaloader.Instaloader()
+
+try:
+    L.load_session_from_file(USERNAME)
+    print("✅ Session loaded.")
+except:
+    try:
+        print("ℹ️ Session not found. Logging in with credentials...")
+        L.login(USERNAME, PASSWORD)
+        L.save_session_to_file()
+        print("✅ Logged in and session saved.")
+    except Exception as e:
+        print("❌ Login failed:", e)
+        exit()
+
+L.context.log("Logged in. Trying to access hashtag.")
+
+# ========== FETCH HASHTAG ==========
+try:
+    hashtag = instaloader.Hashtag.from_name(L.context, TARGET_HASHTAG)
+    print(f"🔍 Scraping #{TARGET_HASHTAG}...")
+except Exception as e:
+    print("❌ Failed to load hashtag:", e)
+    exit()
+
+# ========== SCRAPE & SAVE ==========
+with open(CSV_FILENAME, mode='w', newline='', encoding='utf-8') as file:
+    writer = csv.writer(file)
+    writer.writerow(['Username', 'Profile URL', 'Post URL', 'Caption', 'Date'])
+
+    count = 0
+    for post in hashtag.get_posts():
+        try:
+            username = post.owner_username
+            profile_url = f"https://www.instagram.com/{username}"
+            post_url = f"https://www.instagram.com/p/{post.shortcode}/"
+            caption = post.caption if post.caption else ""
+            post_date = post.date_utc.strftime('%Y-%m-%d %H:%M:%S')
+
+            writer.writerow([username, profile_url, post_url, caption, post_date])
+            count += 1
+
+            if count % 100 == 0:
+                print(f"✅ {count} posts scraped...")
+
+            if count >= MAX_POSTS:
+                break
+
+            time.sleep(0.5)
+
+        except Exception as e:
+            print("⚠️ Error saving post:", e)
+            continue
+
+print(f"✅ Done! {count} posts saved to {CSV_FILENAME}")
+

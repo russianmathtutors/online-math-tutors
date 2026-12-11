@@ -1,0 +1,21 @@
+{
+	"folders": [
+		{
+			"path": "../../yocoach"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"*.mjs": "javascript"
+		},
+		"intelephense.diagnostics.undefinedVariables": true,
+		"intelephense.diagnostics.undefinedFunctions": true,
+		"intelephense.diagnostics.undefinedConstants": true,
+		"intelephense.environment.phpVersion": "7.4",
+		"intelephense.diagnostics.enable": true,
+		"intelephense.files.maxSize": 5000000
+	}
+}
