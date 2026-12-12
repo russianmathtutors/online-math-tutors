@@ -6,12 +6,19 @@ RMT_BYOM_Regular_Master_Template.pptx
 RMT_BYOM_Advanced_Master_Template.pptx
 Grade 3_Lesson 3_Equal sets, empty sets (Regular).pptx (visual reference for colors, rich diagrams, spacing, and polish)
 Grade 3_Lesson 3_Equal sets, empty sets (Advanced).pptx (visual reference for colors, rich diagrams, spacing, and polish)
-Original pptx file(s) -> ALWAYS prompt the user for the absolute path(s) with a plain open-ended free-text question. Accept either ONE path or MULTIPLE paths (a few lessons at a time, e.g., 2 to 5 related lessons). DO NOT offer a multiple-choice list, DO NOT guess from files already sitting in the folder, DO NOT suggest the master templates or any previously-processed file as candidates. The user will paste the path(s). Just ask: "What is the absolute path (or paths, one per line) to the original landscape pptx lesson file(s)? (Optional: you can also paste a path to a Russian answer key file, or press enter to skip.)" and wait.
+Original pptx file(s) -> ALWAYS prompt the user for the absolute path(s) with a plain open-ended free-text question. The user will provide the files or folder paths in the following variants:
+   variant 1 (single file): [text](<Russian Math (BYOM)/Grade 3/Lessons 1-10/Grade 3_Lesson 1_Introduction_to_sets.pptx>)
+   variant 2 (multiple files): [text](<Russian Math (BYOM)/Grade 3/Lessons 1-10/Grade 3_Lesson 1_Introduction_to_sets.pptx>) [text](<Russian Math (BYOM)/Grade 3/Lessons 1-10/Grade 3_Lesson 2_Defining sets.pptx>) [text](<Russian Math (BYOM)/Grade 3/Lessons 1-10/Grade 3_Lesson 3_Equal sets, empty sets.pptx>)
+   variant 3 (top level lessons folder): [text](<Russian Math (BYOM)/Grade 3/Lessons 1-10>)
+   
+ Accept either ONE path or MULTIPLE paths (a few lessons at a time, e.g., 2 to 10 related lessons). DO NOT offer a multiple-choice list, DO NOT guess from files already sitting in the folder, DO NOT suggest the master templates or any previously-processed file as candidates. The user will paste the path(s). Just ask: "What is the absolute path (or paths, one per line) to the original landscape pptx lesson file(s)? (Optional: you can also paste a path to a Russian answer key file, or press enter to skip.)" and wait.
 
 Optional Russian Answer Key -> If the user provides a Russian answer key file (or pasted Russian answer text), read and translate the answers accurately into English and match them to the corresponding problems. If any answers are missing (or no separate answer key is provided), solve and double-check the missing math problems yourself so ZERO answers are missing.
 
 OUTPUT:
-For N input lessons, generate 2 × N separate vertical US Letter pptx files (one Regular and one Advanced for EACH lesson), each with speaker notes containing complete verified answers in this exact clean format:
+New files and folders will be created under the two corresponding root folders: Russian Math (BYOM Regular) and Russian Math (BYOM Advanced).
+When creating the new files, their paths will follow the same format as the input files, but only under their new corresponding top-level/root folders.
+For N input lessons, generate 2 × N separate vertical US Letter pptx files, one Regular: under the "Russian Math (BYOM Regular)" root folder and one Advanced: under the "Russian Math (BYOM Advanced)" root folder, for EACH lesson, each with speaker notes containing complete verified answers in this exact clean format:
 #1: 3
 #2: A
 #3: 1000 meters.
@@ -28,11 +35,14 @@ Keep all math symbols, original illustrations/images, vivid brand colors, and an
 ## RUNBOOK (self-contained — do not ask the user how to do these steps)
 
 **Reusable scripts live at:** `/Users/rmt/git/yocoach/scripts/byom-workbook-builder/`
-- `pptx_dump.py <path>` — dumps per-slide shapes/text/images/notes as JSON to stdout.
+- `byom_helpers.py` — **mandatory shared helpers module.** `import` from this instead of copy-pasting palettes, cover chrome, or helper functions into every lesson script. Provides `REG` / `ADV` palettes, `build_cover`, `add_page_chrome`, `add_rule_box`, `add_qbadge`, `add_sub_badge`, `add_dashed_blank`, `add_grid`, `add_venn_loop`, `add_warmup_bar`, `set_notes`, `rm_all_slides`, `layout_by_name`, `footer_for`. With this in place each `build_gradeG_lessonL.py` is ~200–400 lines of *content only*, not ~1000 lines of duplicated plumbing.
+- `pptx_dump.py <path>` — dumps per-slide shapes/text/images/notes as JSON to stdout. (Already guards `notes_slide.notes_text_frame is None` — do not regress.)
 - `extract_images.py <src.pptx> <outdir>` — writes every embedded image to disk.
-- `build_grade3_lesson4.py` — reference generator. Clone and rename for each new lesson; the helpers (palettes, `add_qbadge`, `add_sub_badge`, `add_rule_box`, `add_dashed_blank`, `add_grid`, `add_venn_loop`, `add_chrome`, `set_notes`) are reusable, **BUT make sure your helpers enforce the vivid color rules in Section 2** (colored cover pill + colored cover shapes, colored Venn strokes + subtle tints + filled letter rim badges, colored table headers, and real embedded images from `orig_images/`).
+- `lint_build.py build_gradeG_lessonL.py ...` — pre-render linter. Flags em/en-dashes and Homework/Classwork in rendered strings (skips docstrings and `set_notes` args), tight row-step loops that will collide, and `add_rule_box` headlines >70 chars missing a `headline_h` override. Run between Step 3 and Step 4 to save a build+render+inspect cycle.
+- `build_grade3_lesson4.py` — reference generator (legacy; self-contained, pre-dates `byom_helpers.py`). Use it as a visual template for problem layout patterns only. New lesson scripts MUST `import` `byom_helpers` rather than copy its internals.
+**Make sure your helpers enforce the vivid color rules in Section 2** (colored cover pill + colored cover shapes, colored Venn strokes + subtle tints + filled letter rim badges, colored table headers, and real embedded images from `orig_images/`).
 
-**Step 1 — Working directory + venv.** Do all intermediate work in `/tmp/byom_work/` (not in the Print folder, not in the git repo).
+**Step 1 — Working directory + venv.** Do all intermediate work in `/tmp/byom_work/` (not in the git repo).
 ```bash
 mkdir -p /tmp/byom_work && cd /tmp/byom_work
 /usr/bin/python3 -m venv venv              # MUST use macOS system Python 3.9. Homebrew Python 3.14 crashes lxml with "cannot import name 'Presentation'"
@@ -45,42 +55,113 @@ cp /Users/rmt/git/yocoach/scripts/byom-workbook-builder/*.py .
 ```
 **NEVER** name any script you write `inspect.py` — it shadows the stdlib `inspect` module that lxml requires, and every `from pptx import Presentation` will fail with a confusing circular-import traceback.
 
-**Step 2 — Inspect sources.** Dump the original file(s) and both masters so you know slide dimensions, layouts, embedded images, speaker notes, and existing chrome.
+**Step 2 — Inspect sources.** Dump the original file(s) and both masters so you know slide dimensions, layouts, embedded images, speaker notes, and existing chrome. **Do everything in one batch** — no per-lesson round-trips.
 ```bash
-python pptx_dump.py original.pptx         > original_dump.json
+# Masters once
 python pptx_dump.py regular_master.pptx   > reg_dump.json
 python pptx_dump.py advanced_master.pptx  > adv_dump.json
-python extract_images.py original.pptx orig_images/ > orig_images.manifest.tsv
+
+# All originals in one for-loop (N=1 for single-lesson runs, N=number of lessons otherwise)
+mkdir -p _origrender
+for i in 1 2 3; do
+  python pptx_dump.py       original_${i}.pptx       > original_${i}_dump.json
+  python extract_images.py  original_${i}.pptx       orig_images_${i}/ > orig_images_${i}.manifest.tsv
+  soffice --headless --convert-to pdf --outdir _origrender original_${i}.pptx > /dev/null 2>&1
+  pdftoppm -png -r 80 _origrender/original_${i}.pdf _origrender/l${i}
+done
 ```
+**Why render the originals to PNG?** Many problems are embedded as images (equation panels, number-line diagrams, cube silhouettes) that `pptx_dump` cannot extract as text. Viewing `_origrender/l*-*.png` in a 3×4 grid lets you see every classwork + homework problem across all lessons at once (see Step 6 montage tip).
 Read each JSON and inspect `orig_images/`!
 - The masters ship with sample slides on each layout — those are visual design examples (including colored covers, colored tables, and colored diagrams), not placeholder content to keep.
 - The chrome (logo, "Build Your Own Math" header, REGULAR/ADVANCED pill, top/bottom hairlines) is already on the layout itself, so a new slide using the layout inherits it.
 - The per-slide items you must add on each interior page are: lesson edge tab (top-right), footer line (`Russian Math Tutors · Build Your Own Math · Grade G ({Regular|Advanced}) · Lesson L: Topic`), and page number (flush right).
 - **ALWAYS check `orig_images/`** and embed real original artwork (kids/girls, cubes, vases, gems, berries, function rules, geometric figures) into the new vertical slides instead of replacing pictures with plain text!
 
-**Step 3 — Author a `build_gradeG_lessonL.py`.** Copy the reference generator and apply all Section 2 color & artwork rules:
-- Lesson constants at the top (`LESSON_NUM`, `LESSON_TITLE`, `FOOTER_SUFFIX`).
-- Per-page `build_*` functions with the new content, using vivid colored diagrams (`add_venn_loop` with colored primary/secondary strokes + subtle tint fill + filled colored letter badge), colored table headers, real images from `orig_images/`, 5 mm scratch grids, and clean spacing.
-- Always call `set_notes(slide, "...")` on every slide with a step-by-step answer key.
+**Step 3 — Author a `build_gradeG_lessonL.py`.** Start from `byom_helpers.py` (do NOT clone the 1000-line reference generator wholesale). Skeleton:
+```python
+import os, sys
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from byom_helpers import (
+    REG, ADV, FONT_HEADING, FONT_BODY, FONT_MATH,
+    rm_all_slides, layout_by_name,
+    add_rect, add_oval, add_hline, add_text, add_rich,
+    add_dashed_blank, add_qbadge, add_sub_badge, add_rule_box,
+    add_warmup_bar, add_grid, add_venn_loop,
+    set_notes, build_cover, add_page_chrome, footer_for,
+)
+GRADE, LESSON_NUM, LESSON_TITLE = 3, 1, "Introduction to Sets"
+
+def new_page(pres, palette, level_name, page_num):
+    slide = pres.slides.add_slide(layout_by_name(pres, f"BYOM {level_name} Page"))
+    add_page_chrome(slide, palette, LESSON_NUM, page_num,
+                    footer_for(GRADE, level_name, LESSON_NUM, LESSON_TITLE))
+    return slide
+
+# def build_page1(...): ...  # content only; helpers do all chrome
+
+def build(level_name, master_path, out_path):
+    pres = Presentation(master_path)
+    rm_all_slides(pres)
+    palette = REG if level_name == "Regular" else ADV
+    build_cover(pres, palette, level_name, GRADE, LESSON_NUM, LESSON_TITLE,
+                tagline="…", extras_line="…", main_goals_notes="…")
+    build_page1(pres, palette, level_name, page_num=1)
+    # … more pages …
+    if level_name == "Advanced":
+        build_adv_challenge_page(pres, palette, page_num=N)
+    pres.save(out_path)
+```
+- Always call `set_notes(slide, "...")` on every slide with a step-by-step answer key in `#1: …` / `#2a: …` format.
 - When processing multiple lessons together, sort problems into Core (both), Easy/Standard (Regular), and Hard / `*` Challenges (Advanced), using `add_qbadge(..., challenge=True)` for the gold-on-navy `*` badge.
 
-Then remove the template sample slides at the top of `build()`:
-```python
-while len(pres.slides) > 0:
-    rm_slide(pres, 0)
-```
+**Parallelize multi-lesson batches via subagents.** For N ≥ 2 lessons, author the per-lesson scripts in parallel instead of serially — send a single message with N `Agent` tool calls (one per lesson). Each subagent gets:
+  1. A self-contained prompt with the lesson's Core/Easy/Hard problem split, speaker-note answers, and page outline.
+  2. The absolute path to `byom_helpers.py` (must import, must not re-inline helpers).
+  3. The constraint to produce ~5–7 pages for Regular, ~6–8 for Advanced, matching the problem budget.
+  4. The Section 7 pre-delivery checklist to self-verify before returning.
+This cuts wall-clock authoring roughly N-fold versus writing lessons one at a time. Only parallelize the **per-lesson content scripts** — Step 2 inspect, Step 3.5 lint, and Step 4 render all run centrally in the main session.
 
-**Step 4 — Build + render.**
+**Common layout pitfalls (exact spacing formulas — do NOT re-derive).** The linter checks all of these; prefer these constants up-front:
+- **Sub-item row: `sub-badge` + stem text + dashed blank below it** → `row_gap ≥ 0.58 in` (stem 0.30 + blank 0.28). Loop: `y = base + i * 0.58`.
+- **Sub-item row with two visual lines** (stem, then `"X = { ___ }"` beneath) → `row_gap ≥ 0.72 in`. Loop: `y = base + i * 0.72`.
+- **`add_rule_box`: headline that wraps to 2 lines** → pass `headline_h=0.60` and bump `h` to 2.10 in (1-line body) or 2.30 in (2-line body). Any headline >~70 chars will wrap.
+- **Mental-math zone cell**: at 3 columns the last column sits at `x = 5.60`. Keep `(x_offset + blank_width) ≤ 2.15` so the blank stops before the `x = 7.75` right margin. Safe pattern: text at `x`, blank at `x + 1.35, width 0.85`.
+- **Right-column diagram next to left-column text**: text box `width ≤ 2.85 in` when the diagram is at `x ≥ 4.00`; `width ≤ 4.40 in` when the diagram is at `x ≥ 6.15`. The Section 7 "zero text/diagram collisions" rule.
+- **Title line**: ≤ 5.10 in wide, ≥ 0.54 in tall; drop the "Lesson N:" prefix (the edge tab shows it).
+- **Dashed answer blank**: 0.28–0.32 in tall. Writing lines between blanks need 0.10–0.14 in of whitespace above the next element.
+
+**After `build()`**, remove the template sample slides inherited from the master with `rm_all_slides(pres)` from `byom_helpers.py` (not a hand-rolled `while` loop).
+
+**Step 3.5 — Pre-render lint (MANDATORY before Step 4).** Catch the forbidden-string and row-collision bugs before you waste a render + QA cycle:
 ```bash
-python build_gradeG_lessonL.py .
-rm -f renders_reg/*.pdf renders_reg/*.png renders_adv/*.pdf renders_adv/*.png
-mkdir -p renders_reg renders_adv
-soffice --headless --convert-to pdf --outdir renders_reg RMT_BYOM_Grade{G}_Lesson{L}_{Topic}_Regular.pptx
-soffice --headless --convert-to pdf --outdir renders_adv RMT_BYOM_Grade{G}_Lesson{L}_{Topic}_Advanced.pptx
-pdftoppm -png -r 120 renders_reg/*.pdf renders_reg/reg   # 120 dpi × 8.5" = 1020 px wide (matches QA spec)
-pdftoppm -png -r 120 renders_adv/*.pdf renders_adv/adv
+python lint_build.py build_grade3_lesson*.py
 ```
-`soffice` is `/opt/homebrew/bin/soffice` (also `/Applications/LibreOffice.app/Contents/MacOS/soffice`). `pdftoppm` ships with poppler.
+Fix every `FORBIDDEN` line (speaker notes are exempt from the em-dash rule; the linter already skips `set_notes` args). Review each `WARN` — most are real layout bugs; the handful that are intentional dense grids can be ignored.
+
+**Step 4 — Build + render (batched).** Build and render every lesson × level in a single bash loop, then produce one *montage grid* image per output file so Step 6 can inspect each book at a glance:
+```bash
+# Build everything
+for f in build_grade*_lesson*.py; do python "$f" .; done
+
+# Render everything (reset dirs first so stale PDFs/PNGs don't creep in)
+rm -rf renders_reg renders_adv montages && mkdir -p renders_reg renders_adv montages
+for pptx in RMT_BYOM_Grade*_Regular.pptx; do
+  base=$(basename "$pptx" .pptx)
+  soffice --headless --convert-to pdf --outdir renders_reg "$pptx" > /dev/null 2>&1
+  pdftoppm -png -r 120 "renders_reg/${base}.pdf" "renders_reg/${base}"    # 1020 × 1320 px
+  # One wide, scaled-down grid per book for a single-shot visual scan
+  magick montage "renders_reg/${base}-"*.png -tile 4x -geometry 300x390+8+8 "montages/${base}.png"
+done
+for pptx in RMT_BYOM_Grade*_Advanced.pptx; do
+  base=$(basename "$pptx" .pptx)
+  soffice --headless --convert-to pdf --outdir renders_adv "$pptx" > /dev/null 2>&1
+  pdftoppm -png -r 120 "renders_adv/${base}.pdf" "renders_adv/${base}"
+  magick montage "renders_adv/${base}-"*.png -tile 4x -geometry 300x390+8+8 "montages/${base}.png"
+done
+```
+`soffice` is `/opt/homebrew/bin/soffice` (also `/Applications/LibreOffice.app/Contents/MacOS/soffice`). `pdftoppm` ships with poppler. `magick` ships with ImageMagick (`brew install imagemagick`); on older installs use `montage` instead of `magick montage`.
 
 **Step 5 — Structural + text QA.** Re-load both pptx, confirm slide count and canvas size, and scan for forbidden strings before looking at pixels.
 ```python
@@ -99,18 +180,24 @@ for path in ["..._Regular.pptx", "..._Advanced.pptx"]:
         assert s.notes_slide.notes_text_frame.text.strip(), "every slide needs a speaker-notes answer key"
 ```
 
-**Step 6 — Visual QA on EVERY page.** Use the Read tool on each `renders_reg/reg-N.png` and `renders_adv/adv-N.png` (not a sample — every page). Specifically watch for:
+**Step 6 — Visual QA (montage first, drill in second).** Do NOT `Read` every `-N.png` sequentially. Instead:
+  1. `Read montages/RMT_BYOM_*.png` — one grid per book shows every page at a readable thumbnail size. For a 3-lesson batch that's 6 reads instead of 35.
+  2. From the grid, identify specific pages with issues (text/diagram collision, clipped title, wireframe loop, missing artwork, etc).
+  3. Only then `Read` the full-resolution `renders_{reg,adv}/*-N.png` for the pages that need a closer look.
+
+Specifically watch for:
 - **Cover richness & contrast.** Cover MUST keep the top-right colored level pill (`REGULAR` in `#2EE092` / `ADVANCED` in `#FFC83D`), colored `BUILD YOUR OWN MATH` eyebrow, white main title, and vivid colored cover shapes (cyan/emerald/gold/coral) — NEVER plain white wireframes or dark text on dark cover!
 - **Colorless wireframes.** Tables MUST have colored primary/secondary headers + tinted data rows; Euler-Venn loops MUST have colored strokes (`1.75–2 pt`), subtle colored fills, and filled colored letter badges (`A`, `B`, `C`) — NEVER dull black-and-white outlines!
 - **Missing original artwork.** Verify all pictures extracted into `orig_images/` were embedded cleanly (NEVER replaced with plain text like `G1 ball`, `G2 ball`).
 - **Title clipped.** A 22pt bold Poppins title in a 0.50"-tall box wraps to a 2nd line and gets hidden by the next element. Give the title ≥ 0.54" and ≤ 5.10" width, drop the "Lesson N:" prefix (edge tab already shows it).
 - **Body text colliding with a right-side diagram.** When a page or Worked Example has a right-column diagram at x ≥ 4.00" (or x ≥ 6.15"), keep the left text box strictly clear of the loop edge!
 - **Blank-answer cells overlapping a diagram.** Same rule for 6-blank grids; shrink per-column width to ≤ 1.40".
+- **Rule-box headline collision.** 2-line headline with `headline_h=0.34` will overlap the body text — see Common layout pitfalls above.
 - **Emoji fallback glyphs.** Segoe UI on Mac has no soccer-ball / tulip — never use raw emojis in text boxes (use extracted images from `orig_images/` or crisp vector shapes instead).
 - **Missing speaker notes.** Every slide needs a complete step-by-step answer key in notes.
 - **Any em/en dash sneaking into "scratch work for problems 2–3:" style ranges** — write "2 and 3" or "2 to 6" instead.
 
-Repeat Step 4 → Step 6 until every page passes. Do not skip pages — the specific bugs above were all found by inspecting pages that "looked fine" on the previous page.
+Repeat Step 4 → Step 6 until every page passes. The montage grid lets you confirm "every page passes" in a single scan without re-visiting every PNG.
 
 **Step 7 — Deliver.** Copy the final pptx files into `/Users/rmt/Documents/RMT/Print/` with their canonical names (`RMT_BYOM_Grade{G}_Lesson{L}_{Topic}_Regular.pptx` and `..._Advanced.pptx`), then report the absolute paths and a one-line QA summary to the user. Do not commit to git unless explicitly asked.
 
