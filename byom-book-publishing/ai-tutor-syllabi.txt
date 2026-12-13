@@ -1,0 +1,995 @@
+AI Tutor Syllabi — per-grade lesson topic lists
+Source: /byom-book-publishing/syllabi/*.pdf + Grade_8_Syllabus.docx
+Normalized: 2026-12-13
+
+Each lesson has the shape `<lesson#> | <topic>` (space-separated). Headings mark
+quarters (K and Grades 1–7) or units (Grade 8). Use this file to:
+  - look up the official topic for Grade G lesson L (`grep '^17 ' <section>`)
+  - group lessons by topic family to validate the no-duplicate rule across
+    an Advanced course (every hard problem lands in exactly one lesson)
+  - anchor Core-concept classification against the grade's content list in
+    ai-tutor-methodology.txt
+
+======================================================================
+Kindergarten
+======================================================================
+
+## Quarter I
+1 | Properties of objects
+2 | Properties of objects
+3 | Comparison
+4 | Comparison
+5 | Addition
+6 | Right and Left
+7 | Subtraction
+8 | Digit and number 1. One and many.
+9 | Digit and number 2. Inside and outside.
+10 | Point and line. Straight and curved lines.
+11 | Digit and number 3. Ray and line segment.
+12 | Closed and open shapes. Polylines and polygons.
+13 | Digit and number 4
+14 | Angle. Number line.
+15 | Digit and number 5. In front and behind.
+16 | As many as, ≠ and = symbols.
+17 | More and less, < and > symbols.
+18 | Before and after
+19 | Math games
+20 | Math games
+21 | Digits and numbers, 1, 2, 3, 4, 5.
+22 | Digits and numbers, 1, 2, 3, 4, 5.
+23 | Digit and number 6
+24 | Digit and number 6
+25 | Measurement of length. Longer and shorter.
+
+## Quarter II
+26 | Measurement of length. Longer and shorter.
+27 | Digit and number 7
+28 | Digit and number 7
+29 | Heavier and lighter. Measurement and comparison of weight.
+30 | Heavier and lighter. Measurement and comparison of weight.
+31 | Digit and number 8
+32 | Digit and number 8
+33 | Measurement and comparison of volume
+34 | Measurement and comparison of volume
+35 | Digit and number 9
+36 | Digit and number 9
+37 | Area. Measurement of area.
+38 | Area. Measurement of area.
+39 | Digit and number 0
+40 | Digit and number 0
+41 | Number 10
+42 | Sphere, cube, and parallelepiped.
+43 | Pyramid, cone, and cylinder.
+44 | Symbols
+45 | Repetition
+46 | Repetition
+47 | Repetition
+48 | Properties of objects and symbols
+49 | Properties of objects and symbols
+50 | Tables
+
+## Quarter III
+51 | Digit and number 9
+52 | Digit and number 0
+53 | Number 10
+54 | Comparison of groups of objects, = symbol.
+55 | Comparison of groups of objects, = symbol.
+56 | Addition
+57 | Addition
+58 | Subtraction
+59 | Subtraction
+60 | Addition and subtraction
+61 | Addition and subtraction
+62 | As many, more and less.
+63 | < and > symbols
+64 | How much more? How much less?
+65 | Measurement of length. How much longer? How much shorter?
+66 | Measurement of length. How much longer? How much shorter?
+67 | Measurement of volume. Volume comparison.
+68 | Measurement of volume. Volume comparison.
+69 | Repetition
+70 | Repetition
+71 | Repetition
+72 | Digit and number 1 and digit and number 2
+73 | Digit and number 3
+74 | Digits and numbers 1-3
+75 | Point and line. Curved and straight lines
+
+## Quarter IV
+76 | Line segment, ray.
+77 | Closed and open shapes
+78 | Polygon and polyline
+79 | Digit and number 4
+80 | Digit and number 4
+81 | Number line
+82 | Left and right, spatial relationships.
+83 | Digit and number 5. Digits and numbers 1-5.
+84 | Digit and number 5. Digits and numbers 1-5.
+85 | More and less, inside and outside.
+86 | Digit and number 6
+87 | Digit and number 6
+88 | Repetition
+89 | Digit and number 7. Digits and numbers 6 and 7.
+90 | Before and after
+91 | Digit and number 7. Digits and numbers 6 and 7.
+92 | Measurement of volume
+93 | Digit and number 8. Digits and numbers 6, 7, and 8.
+94 | Digit and number 8. Digits and numbers 6, 7, and 8.
+95 | Digit and number 9
+96 | Measurement of area
+97 | Digit and number 0
+98 | Measurement of length
+99 | Number 10
+100 | Measurement of weight and weight comparison
+
+======================================================================
+Grade 1
+======================================================================
+
+## Quarter I
+1 | Properties of objects (color, shape, size, material). Comparing objects based on their properties.
+2 | Square, circle, triangle, rectangle. Changing color, shape, size.
+3 | Creating and changing shapes based on the example
+4 | Highlighting parts of groups
+5 | Comparing groups of objects. Symbols = and ≠.
+6 | Creating equal and unequal groups
+7 | Addition of groups of objects, sign +.
+8 | Subtraction of groups of objects, sign −. Connection between addition and subtraction. Higher – lower.
+9 | Addition, subtraction, order of objects.
+10 | Connection between addition and subtraction. Earlier – later.
+11 | One – many. Adverbs of place.
+12 | Digit and number 1. Left, right, in between.
+13 | Digit and number 2. Addition and subtraction of numbers.
+14 | Digit and number 3. Parts of number 3.
+15 | Addition and subtraction up to 3.
+16 | Digit and number 4. Parts of number 4.
+17 | Addition and subtraction up to 4.
+18 | Number line. Addition and subtraction up to 5. Parts of number 5.
+19 | Number line. Addition and subtraction up to 5. Parts of number 5.
+20 | Equality and inequality of numbers
+21 | Equality and inequality of numbers
+22 | Comparison of numbers. Symbols < and >.
+23 | Comparison of numbers. Symbols < and >.
+24 | Digit and number 6. Parts of number 6.
+25 | Addition and subtraction up to 6
+
+## Quarter II
+26 | Points and lines. Components of addition.
+27 | Regions and borders. Components of subtraction.
+28 | Comparison, addition, and subtraction up to 6.
+29 | Line segment and its parts
+30 | Digit and number 7, parts of number 7
+31 | Expressions
+32 | Expressions
+33 | Expressions. Comparison, addition, and subtraction up to 7.
+34 | Digit and number 8. Parts of number 8.
+35 | Addition and subtraction up to 8.
+36 | Digit and number 9. Parts of number 9.
+37 | Addition tables. Addition and subtraction up to 9.
+38 | Connections between components of addition
+39 | Connections between components of subtraction
+40 | Addition and subtraction up to 9
+41 | Parts of shapes. Connections between the whole shape and its parts.
+42 | Number 0. Properties of addition and subtraction of 0.
+43 | Comparison to 0
+44 | Addition and subtraction up to 9, relationships between addition and subtraction components.
+45 | Relationships between the components of addition and subtraction. Rubik’s cube.
+46 | Equal shapes
+47 | Magical numbers. Roman numerals. Alphabetic numeration.
+48 | Magical numbers. Roman numerals. Alphabetic numeration.
+49 | Equal shapes review
+50 | Addition and subtraction up to 9, word problems.
+
+## Quarter III
+51 | Problems
+52 | Solving problems about relationship between whole and part
+53 | Addition fact families
+54 | Comparing numbers based on the difference between them
+55 | How much more? How much less?
+56 | Problems about bigger and smaller numbers
+57 | Solving problems about comparing numbers based on the difference between them
+58 | Units, length, drawing line segments of the given length
+59 | Perimeter, measuring the sides of polygons.
+60 | Weight
+61 | Volume
+62 | Properties of units
+63 | Creating problems about finding the whole (one of the parts is unknown)
+64 | Equations
+65 | Equations
+66 | Equations
+67 | Equations
+68 | Equations
+69 | Equations
+70 | Enlarging units of counting
+71 | Number 10, parts of number 10, subtraction and addition up to 10.
+72 | Counting by tens. Round numbers.
+73 | Decimeter
+74 | Solving problems
+75 | Counting by tens. Round numbers. Decimeter.
+
+## Quarter IV
+76 | Round numbers
+77 | Round numbers
+78 | Numbers 1-20
+79 | Numbers 1-20
+80 | Writing two-digit numbers
+81 | Natural numbers
+82 | Comparing two-digit numbers
+83 | Addition and subtraction of two-digit numbers
+84 | Addition and subtraction of two-digit numbers
+85 | Comparison, addition, and subtraction of two-digit numbers.
+86 | Addition table
+87 | Addition table
+88 | Addition table
+89 | Addition table
+90 | Addition table
+91 | Addition table
+92 | Addition table
+93 | Addition table
+94 | Review of material: Grade 1
+95 | Review of material: Grade 1
+96 | Review of material: Grade 1
+97 | Review of material: Grade 1
+98 | Review of material: Grade 1
+99 | Review of material: Grade 1
+100 | Review of material: Grade 1
+
+======================================================================
+Grade 2
+======================================================================
+
+## Quarter I
+1 | Logic: Chains.
+2 | Logic: Chains. Transformation of chains.
+3 | Geometry: Point. Straight and curved lines.
+4 | Geometry: Intersecting and parallel lines.
+5 | Addition and subtraction of two-digit numbers using the column method
+6 | Addition of two-digit numbers using column method: 21 + 9.
+7 | Addition of two-digit numbers using column method: 21 + 39.
+8 | Subtraction of two-digit numbers using column method: 40 − 8, 40 − 28.
+9 | Addition of two-digit numbers by regrouping: 36 + 7, 36 + 17.
+10 | Addition of two-digit numbers by decomposition: 18 + 5, 18 + 25.
+11 | Subtraction of two-digit numbers with regrouping: 32 − 5, 32 − 15.
+12 | Mental arithmetic techniques
+13 | Addition and subtraction of two-digit numbers. Solving problems. Review.
+14 | Hundreds Place Value
+15 | Meters. Measurement. Units.
+16 | Notation of three-digit numbers with zero in the tens place: 204.
+17 | Notation of three-digit numbers with zero in the ones place: 240.
+18 | Comparison of three-digit numbers
+19 | Addition and subtraction of three-digit numbers: 261 + 124, 372 − 162.
+20 | Addition of three-digit numbers: 204 + 138, 162 + 153.
+21 | Addition of three-digit numbers: 167 + 45 + 308.
+22 | Subtraction of three-digit numbers: 243 − 114, 316 − 152.
+23 | Subtraction of three-digit numbers with regrouping: 231 − 145.
+24 | Subtraction of three-digit numbers with regrouping: 300 − 156.
+25 | Review. Solving problems.
+
+## Quarter II
+26 | Operations
+27 | Inverse operations
+28 | Geometry: Line. Ray. Line segment.
+29 | Computer Science: Algorithms and programs.
+30 | Solving problems
+31 | Geometry: Polyline length. Perimeter.
+32 | Expressions
+33 | Order of operations in expressions
+34 | Computer Science: Decision algorithms.
+35 | Geometry: Right angle. Solving problems.
+36 | Properties of addition: Commutative and associative.
+37 | Subtracting a sum from a number
+38 | Subtracting a number from a sum
+39 | Geometry: Rectangles and squares.
+40 | Geometry: Area of ​figures. Units of area.
+41 | Geometry: Rectangular parallelepiped.
+42 | Multiplication
+43 | The parts of multiplication
+44 | Multipliers. Solving problems.
+45 | Geometry: Area of a rectangle.
+46 | Geometry: Area of a rectangle. Solving problems.
+47 | Multiplication by 0 and 1
+48 | Multiplication table
+49 | Multiplication table for 2
+50 | Multiplication. Solving problems.
+
+## Quarter III
+51 | Division
+52 | Components of division
+53 | Division with 0 and 1
+54 | Relationship between multiplication and division
+55 | Solving problems
+56 | Types of division
+57 | Multiplication table for 3
+58 | Geometry: Types of angles.
+59 | Review. Solving problems.
+60 | Equations of the form ax = b, a÷x = b, x÷a = b.
+61 | Multiplication table for 4
+62 | Equations. Solving problems.
+63 | The order of operations in expressions
+64 | Multiplication table for 5
+65 | Increase and decrease several times
+66 | Solving problems of increasing and decreasing several times
+67 | Multiplication table for 6
+68 | Multiplicative comparison
+69 | Multiplicative comparison. Solving problems.
+70 | Multiplication table for 7
+71 | Geometry: Circle.
+72 | Solving problems
+73 | Multiplication and division tables for 8 and 9
+74 | Thousands place value
+75 | Thousands place value: Solving problems.
+
+## Quarter IV
+76 | Geometry: 3D volumes. Volume units.
+77 | Multiplication and division by 10 and 100
+78 | Solving problems
+79 | Multiplication properties
+80 | Multiplication of round numbers
+81 | Multiplication of round numbers. Solving problems.
+82 | Division of round numbers
+83 | Division of round numbers. Solving problems.
+84 | Multiplication of a sum by a number
+85 | Units of length
+86 | Solving problems
+87 | Dividing a sum by a number
+88 | Dividing a sum by a number. Solving problems.
+89 | Division of two-digit numbers
+90 | Division of two-digit numbers. Solving problems.
+91 | Division with remainders
+92 | Division with remainders. Part 2.
+93 | Geometry: Lines, networks, and paths.
+94 | Tree diagrams
+95 | Solving problems
+96 | Grade 2 Review. Part 1.
+97 | Grade 2 Review. Part 2.
+98 | Grade 2 Review. Part 3.
+99 | Grade 2 Review. Part 4.
+100 | Grade 2 Review. Part 5.
+
+======================================================================
+Grade 3
+======================================================================
+
+## Quarter I
+1 | Introduction to sets
+2 | Defined sets, ways of defining sets
+3 | Equal sets, empty sets
+4 | Euler-Venn diagrams
+5 | Euler-Venn diagrams, subsets
+6 | Word problems. Classification. Highlighting parts of sets based on their properties
+7 | Intersection of sets
+8 | Properties of intersections of sets
+9 | Union of sets
+10 | Long multiplication of a two-digit number by a one-digit number
+11 | Properties of unions of sets
+12 | Addition and subtraction of sets
+13 | Multi-digit numbers
+14 | Writing multi-digit numbers
+15 | Presenting natural numbers as a sum of addends
+16 | Addition and subtraction of multi-digit numbers
+17 | Writing named numbers
+18 | Addition and subtraction of multi-digit numbers
+19 | Addition and subtraction of multi-digit numbers
+20 | Addition and subtraction of multi-digit numbers, carrying over
+21 | Addition and subtraction of multi-digit numbers, carrying over
+22 | Multiplication by 10, 100, 1000
+23 | Multiplication of round numbers
+24 | Dividing by 10, 100, 1000
+25 | Division of round numbers
+
+## Quarter II
+26 | Units of length
+27 | Addition and subtraction on given numbers
+28 | Units of weight, ton, centner
+29 | Multiplication by one-digit numbers
+30 | Multiplication of round numbers using the column method
+31 | Solving problems
+32 | Word problems about finding numbers based on their sum and difference
+33 | Solving problems
+34 | Division of multi-digit numbers by a one-digit number
+35 | Solving problems
+36 | Long division, division by one-digit numbers
+37 | Division of round numbers with remainders
+38 | Moving shapes on the plane
+39 | Symmetry relative to a line
+40 | Symmetrical shapes, building symmetrical shapes
+41 | Units of time, calendar
+42 | Units of time, clock
+43 | Conversion of time units
+44 | Variables
+45 | Expressions with variables
+46 | True or false statements
+47 | Equalities and inequalities
+48 | Equations and equation simplification
+49 | Multi-step equations
+50 | Formulas
+
+## Quarter III
+51 | Velocity, time, distance
+52 | Distance formula
+53 | Solving problems
+54 | Formulas for the relationship between quantities
+55 | Formulas for the relationship between quantities
+56 | Solving problems
+57 | Problems about movement
+58 | Problems about movement
+59 | Solving problems
+60 | Solving problems
+61 | Multiplication by two-digit numbers
+62 | Multiplication by two-digit numbers
+63 | Multiplication by two-digit numbers
+64 | Formula of cost
+65 | Solving problems
+66 | Multiplication of multi-digit round numbers
+67 | Multiplication of multi-digit round numbers
+68 | Solving problems with the cost formula
+69 | Solving problems with the cost formula
+70 | Solving problems
+71 | Multiplication of multi-digit numbers by three-digit numbers
+72 | Multiplication of multi-digit numbers by three-digit numbers
+73 | Multiplication by three-digit number which has 0 in the tens place
+74 | Multiplication by three-digit number which has 0 in the tens place
+75 | Solving problems
+
+## Quarter IV
+76 | Formula of work
+77 | Formula of work
+78 | Word problems with the work formula
+79 | Solving problems
+80 | Product formula
+81 | Product formula
+82 | Solving problems
+83 | Solving problems
+84 | Ways of solving compound problems
+85 | Ways of solving compound problems
+86 | Solving problems
+87 | Solving problems
+88 | Multiplication of multi-digit numbers
+89 | Multiplication of multi-digit numbers
+90 | Review: Grade 3
+91 | Review: Grade 3
+92 | Review: Grade 3
+93 | Review: Grade 3
+94 | Review: Grade 3
+95 | Review: Grade 3
+
+======================================================================
+Grade 4
+======================================================================
+
+## Quarter I
+1 | Inequality solution
+2 | Solution sets
+3 | Signs ≥ and ≤
+4 | Double inequalities
+5 | Sum estimation
+6 | Difference estimation
+7 | Product estimation
+8 | Quotient evaluation
+9 | Operation results evaluation
+10 | Division with a single-digit quotient
+11 | Division by one-digit numbers with remainders
+12 | Division by a two-digit number
+13 | Division by a two-digit number
+14 | Division by a three-digit number
+15 | Division by a three-digit number
+16 | Area evaluation
+17 | Approximate area calculation
+18 | Measurement and fractions
+19 | Historic problems
+20 | Fractions and parts
+21 | Portions comparison
+22 | Finding a portion of a number
+23 | Percentage
+24 | Finding a number from a portion
+25 | Fractions
+
+## Quarter II
+26 | Comparing fractions
+27 | Finding a part of a number
+28 | Finding a number from a part
+29 | Finding a number from a part
+30 | Area of a right triangle
+31 | Division and fractions
+32 | Finding a portion made by number x from number y
+33 | Addition of fractions
+34 | Subtracting fractions
+35 | Proper and improper fractions
+36 | Proper and improper fractions
+37 | Mixed numbers
+38 | Finding the whole part of an improper fraction
+39 | Writing a mixed number as an improper fraction
+40 | Addition and subtraction of mixed numbers
+41 | Addition and subtraction of mixed numbers
+42 | Addition of mixed numbers with a step over whole number (forming improper fraction)
+43 | Addition of mixed numbers with a step over whole number
+44 | Addition of mixed numbers with a step over whole number
+45 | Scales of measurement
+46 | Number lines
+47 | Coordinates on number lines
+48 | The distance between two points on a number line
+49 | Motion along a number line
+50 | Motion along a number line
+
+## Quarter III
+51 | Simultaneous motion along the number line
+52 | Motion of objects towards each other and from each other
+53 | Motion of objects towards each other and from each other
+54 | Motion of objects towards each other
+55 | Motion of objects from each other
+56 | Chasing motion
+57 | Lagging motion
+58 | Simultaneous movement formula
+59 | Simultaneous movement problems
+60 | Simultaneous movement problems
+61 | Simultaneous movement problems
+62 | Simultaneous movement problems
+63 | Operations on compound denominate numbers
+64 | New area units of measurement
+65 | Angle comparison
+66 | Obtuse angle. Adjacent angles.
+67 | Angle measurement
+68 | Angle degree
+69 | Protractor
+70 | Drawing angles using a protractor
+71 | Drawing angles using a protractor
+72 | Pie charts
+73 | Bar charts and linear diagrams
+74 | Ordered pair
+75 | Image transferring
+
+## Quarter IV
+76 | Coordinates on a plane
+77 | Marking points based on their coordinates
+78 | Points on the coordinate axes
+79 | Solving problems
+80 | Motion diagram
+81 | Motion diagram
+82 | Motion diagram
+83 | Motion diagram
+84 | Money
+85 | Solid figures and their volumes
+86 | Review of material: Grade 4
+87 | Review of material: Grade 4
+88 | Review of material: Grade 4
+89 | Review of material: Grade 4
+90 | Review of material: Grade 4
+91 | Review of material: Grade 4
+92 | Review of material: Grade 4
+93 | Review of material: Grade 4
+94 | Review of material: Grade 4
+95 | Review of material: Grade 4
+96 | Review of material: Grade 4
+97 | Review of material: Grade 4
+98 | Review of material: Grade 4
+99 | Review of material: Grade 4
+100 | Review of material: Grade 4
+
+======================================================================
+Grade 5
+======================================================================
+
+## Quarter I
+
+### Math Language
+1 | Writing, reading, and composing expressions.
+2 | Writing, reading, and composing expressions.
+3 | Writing, reading, and composing expressions.
+4 | The value of an expression
+5 | The value of an expression
+6 | The value of an expression
+7 | Translation of a problem statement into math language
+8 | Translation of a problem statement into math language
+9 | Translation of a problem statement into math language
+10 | Working with math models
+11 | Working with math models
+12 | Trial and error method
+13 | Method of iterating over numbers
+14 | Math statements
+15 | General math statements
+16 | At least one
+17 | At least one/On the proof of general math statements
+18 | On the proof of general math statements
+19 | Introduction to math notation
+20 | Introduction to math notation
+21 | Introduction of math notation
+22 | Factors and multiples
+23 | Factors and multiples
+24 | Factors and multiples
+25 | Prime and composite numbers
+
+## Quarter II
+26 | Prime and composite numbers
+27 | Divisibility of a product of numbers
+28 | Divisibility of a product of numbers
+29 | Divisibility of the sums and differences of numbers
+30 | Divisibility of the sums and differences of numbers
+31 | Divisibility rules by 10, by 2, by 5.
+32 | Divisibility rules by 10, by 2, by 5.
+33 | Divisibility rules for 3 and 9
+34 | Divisibility rules for 3 and 9
+35 | Decomposition of numbers into prime factors
+36 | Decomposition of numbers into prime factors
+37 | Greatest common divisor/factor
+38 | Greatest common divisor/factor
+39 | Least common multiple
+40 | Least common multiple
+41 | Exponents
+42 | Exponents
+43 | Additional properties of multiplication and division
+44 | Equivalence of sentences
+45 | Mathematical definitions
+46 | Mathematical definitions Fractions
+47 | Natural numbers and fractions
+48 | Natural numbers and fractions
+49 | Natural numbers and fractions
+50 | The main property of a fraction
+
+## Quarter III
+51 | The main property of a fraction
+52 | The main property of a fraction
+53 | The main property of a fraction
+54 | Comparison of fractions
+55 | Comparison of fractions
+56 | Addition and subtraction of fractions
+57 | Addition and subtraction of fractions
+58 | Addition and subtraction of fractions
+59 | Addition and subtraction of mixed numbers
+60 | Addition and subtraction of mixed numbers
+61 | Addition and subtraction of mixed numbers
+62 | Multiplication of fractions. Multiplication of mixed numbers.
+63 | Multiplication of fractions. Multiplication of mixed numbers.
+64 | Multiplication of fractions. Multiplication of mixed numbers.
+65 | Division of fractions
+66 | Division of fractions
+67 | Division of fractions
+68 | Examples of calculations with fractions
+69 | Examples of calculations with fractions
+70 | Fraction problems
+71 | Fraction problems
+72 | Compound problems for fractions
+73 | Compound problems for fractions
+74 | Collaboration problems
+75 | Self-assessment tasks
+
+## Quarter IV
+
+### Decimal fractions
+76 | Decimal notation of the number
+77 | Decimal notation of the number
+78 | Decimals and fractions
+79 | Approximate equalities. Rounding numbers.
+80 | Approximate equalities. Rounding numbers.
+81 | Approximate equalities. Rounding numbers.
+82 | Comparison of decimal fractions
+83 | Comparison of decimal fractions
+84 | Comparison of decimal fractions
+85 | Addition and subtraction of decimal fractions
+86 | Addition and subtraction of decimal fractions
+87 | Addition and subtraction of decimal fractions
+88 | Addition and subtraction of decimal fractions
+89 | Multiplication and division of decimal fractions by 10, 100, 1000, etc.
+90 | Multiplication and division of decimal fractions by 10, 100, 1000, etc.
+91 | Multiplication and division of decimal fractions by 10, 100, 1000, etc.
+92 | Decimal multiplication
+93 | Decimal multiplication
+94 | Decimal multiplication
+95 | Decimal multiplication
+96 | Division of decimal fractions
+97 | Division of decimal fractions
+98 | Division of decimal fractions
+99 | Division of decimal fractions
+100 | Review
+
+======================================================================
+Grade 6
+======================================================================
+
+## Quarter I
+
+### Language and Logic
+1 | The concept of denial
+2 | The concept of denial. Denial of general statements.
+3 | Denial of general statements
+4 | Denial of statements about existence
+5 | Variable expressions
+6 | Variable sentences
+7 | Variable sentences
+8 | Variables and quantifiers
+9 | Denying assertions with quantifiers Arithmetic
+10 | Combined operations with common and decimal fractions
+11 | Combined operations with common and decimal fractions
+12 | Combined operations with common and decimal fractions
+13 | River movement problems
+14 | Angles
+15 | Arithmetic mean
+16 | Arithmetic mean
+17 | Percentages
+18 | Percentages
+19 | Percent exercises
+20 | Percent exercises
+21 | Percent exercises
+22 | Simple percentage growth
+23 | Simple percentage growth
+24 | Compound interest growth
+25 | Compound interest growth
+
+## Quarter II
+26 | Relationship concept
+27 | Relationship concept
+28 | Scale
+29 | The concept of proportion. The main property of proportion.
+30 | The concept of proportion. The main property of proportion.
+31 | Properties and aspect conversion
+32 | Properties and aspect conversion
+33 | Dependence between quantities
+34 | Direct and inverse proportionality
+35 | Direct and inverse proportional graphs
+36 | Direct and inverse proportional graphs
+37 | Solving problems using proportions
+38 | Solving problems using proportions
+39 | Proportional division
+40 | Proportional division
+
+### Rational Numbers
+41 | Positive and negative numbers
+42 | Positive and negative numbers
+43 | Opposite numbers and absolute value
+44 | Opposite numbers and absolute value
+45 | Opposite numbers and absolute value
+46 | Comparison of rational numbers
+47 | Comparison of rational numbers
+48 | Addition of rational numbers
+49 | Addition of rational numbers
+50 | Addition of rational numbers
+
+## Quarter III
+51 | Addition of rational numbers
+52 | Subtraction of rational numbers
+53 | Subtraction of rational numbers
+54 | Subtraction of rational numbers
+55 | Multiplication of rational numbers
+56 | Multiplication of rational numbers
+57 | Division of rational numbers
+58 | Division of rational numbers
+59 | What numbers do we know, and what do we know or don’t know about them? Number systems.
+60 | Expansion of brackets
+61 | Expansion of brackets
+62 | Coefficient
+63 | Similar terms
+64 | Similar terms
+65 | Equation concept
+66 | Solving equations
+67 | Solving equations
+68 | Solving equations
+69 | Solving problems by the method of equations
+70 | Solving problems by the method of equations
+71 | Solving problems by the method of equations
+72 | Coordinate plane
+73 | Coordinate plane
+74 | Graphs of dependencies of quantities
+75 | Graphs of dependencies of quantities
+
+## Quarter IV
+76 | The concept of logical consequence
+77 | Denial of following
+78 | Reverse statements
+79 | Following and equivalence
+80 | Following and properties of objects Geometry
+81 | Drawings and definitions of geometric concepts
+82 | Drawings and definitions of geometric concepts
+83 | Properties of geometric shapes
+84 | Properties of geometric shapes
+85 | Building tasks. Wonderful points in the triangle.
+86 | Building tasks
+87 | Wonderful points in the triangle
+88 | Wonderful points in the triangle
+89 | Geometric bodies and their images
+90 | Polyhedron
+91 | Rotation bodies
+92 | Measurement of quantities. Length, area, volume.
+93 | Measurement of quantities. Length, area, volume.
+94 | Angle measure. Protractor.
+95 | Angle measure. Protractor.
+96 | Beauty and symmetry
+97 | Plane transformation
+98 | Plane transformation
+99 | Regular polygons
+100 | Regular polyhedrons
+
+======================================================================
+Grade 7
+======================================================================
+
+## Quarter I
+
+### Construction of a Mathematical Theory
+1 | Building a math model
+2 | Basic ingredients for a mathematical model
+3 | Building a math model. Practice.
+4 | Methods of building a mathematical theory
+5 | Methods of mathematical proof
+6 | Methods of mathematical proof
+7 | Logical conclusion. Venn Diagrams.
+8 | Logical conclusions
+9 | Logical errors Divisibility
+10 | Divisibility and its properties
+11 | Prime numbers
+12 | Unique prime factorization
+13 | Division and remainders
+14 | Division and remainders
+15 | Euclid’s Algorithm
+16 | Euclid’s Algorithm
+17 | Divisibility of integers
+18 | Classification of integers by modulus
+19 | Classification of integers by modulus
+20 | Properties of comparisons
+21 | Modulo Arithmetic
+22 | Modulo Arithmetic
+23 | Modulo Arithmetic
+24 | Solving problems with congruency
+25 | Solving problems with congruency
+
+## Quarter II
+
+### Algebraic Expressions
+26 | Rational numbers
+27 | Arithmetic properties and equivalent manipulations
+28 | Arithmetic properties and equivalent manipulations
+29 | Manipulating algebraic sums
+30 | Manipulating algebraic sums
+31 | Manipulating algebraic products
+32 | Manipulating algebraic products
+
+### Introduction to Polynomials
+33 | Powers with natural exponents
+34 | Properties of power with a natural exponent
+35 | Properties of power with a natural exponent
+36 | Properties of power with a natural exponent
+37 | Monomials
+38 | Monomials
+39 | Polynomials
+40 | Polynomials
+41 | Adding and subtracting polynomials
+42 | Adding and subtracting polynomials
+43 | Multiplying a monomial by a polynomial
+44 | Multiplying polynomials
+45 | Multiplying polynomials
+46 | Square of sums and differences
+47 | Square of sums and differences
+48 | Difference of squares
+49 | Difference of squares
+50 | Cube of sums and differences
+
+## Quarter III
+51 | Cube of sums and differences
+52 | Sum and difference of two cubes
+53 | Sum and difference of two cubes
+54 | Factoring using distributive property
+55 | Factoring using distributive property
+56 | Grouping methods
+57 | Grouping methods
+58 | Grouping methods
+59 | Special products and factorization of polynomials
+60 | Special products and factorization of polynomials
+61 | Special products and factorization of polynomials
+62 | Factorization methods
+63 | Factorization methods
+64 | Factorization methods
+65 | Solving problems using factorization
+66 | Solving problems using factorization
+
+### Introduction to Functions
+67 | Relations as functions
+68 | Relations as functions
+69 | Identifying functions
+70 | Identifying functions
+71 | Function and cryptography
+72 | Direct proportion
+73 | Linear function and its graph
+74 | Linear function and its graph
+75 | Piecewise linear function
+
+## Quarter IV
+76 | Piecewise linear function
+
+### Linear Equations and Inequalities
+77 | Linear equations
+78 | Linear equations
+79 | Absolute value equations
+80 | Absolute value equations
+81 | Solving linear equations in integers
+82 | Solving linear equations in integers
+83 | Linear inequalities
+84 | Linear inequalities
+85 | Absolute value inequalities
+86 | Absolute value inequalities
+
+### Combinatorics and Probability
+87 | Counting variations
+88 | Counting variations
+89 | Combinations with repetitions
+90 | Combinations with repetitions
+91 | Ways of organizing information
+92 | Ways of organizing information
+93 | Statistical characteristics
+94 | Statistical characteristics
+95 | Intro to Probability
+96 | Intro to Probability
+97 | Ways of counting probability
+98 | Ways of counting probability
+99 | Ways of counting probability
+100 | Review
+
+======================================================================
+Grade 8
+======================================================================
+
+## Unit 1. Language and logic
+1 | Art of asking questions (2h)
+2 | Necessity and sufficiency (1h)
+3 | Properties and characteristics. Criteria. (1h)
+4 | Compound statements (2h)
+5 | *Laws of logic for compound statements (1h)
+6 | Revision 1 (1h)
+
+## Unit 2. Systems of linear equations and inequalities
+7 | Linear equation with two unknowns and its graph (1h)
+8 | Systems of two linear equations with two variables. Graphical solution of the system. (1h)
+9 | *Number of solutions to a system of two linear equations with two unknowns (1h)
+10 | Algebraic methods for solving systems of two linear equations with two unknowns: substitution method and addition method. (1h)
+11 | Mathematical models of problems and systems of linear equations with two unknowns (2h)
+12 | Systems of two linear equations with absolute values (2h)
+13 | *Systems of linear equations with three or more unknowns (2h)
+14 | Systems and sets of linear inequalities with one unknown (2h)
+15 | *Systems of linear inequalities with one unknown involving absolute values (2h)
+16 | Linear inequalities with two unknowns and their systems. Graphical representation of their solution sets. (2h)
+17 | *Systems of linear inequalities with two unknowns involving absolute values (2h)
+18 | Revision 2 (1h)
+
+## Unit 3. Investigation of nonlinear processes
+19 | Power functions and their graphs (2h)
+20 | Inverse proportionality and its graph (3h)
+21 | Piecewise-defined functions (1h)
+22 | Arithmetic square root and its properties (1h)
+23 | Manipulating expressions with roots (1h)
+24 | Graph of the function (2h)
+25 | *Approximate calculation of the square root (2h)
+26 | Revision 3 (1h)
+
+## Unit 4. Quadratic function
+27 | Quadratic equations in real processes. Incomplete quadratic equations and their solutions. (1h)
+28 | Formulas for the roots of a quadratic equation (3h)
+29 | Solving equations reducible to quadratic equations (3h)
+30 | Vieta’s theorem and its converse (3h)
+31 | Quadratic trinomial and its factorization (2h)
+32 | Quadratic equations with a parameter (2h)
+33 | Problems reducible to solving quadratic equations (2h)
+34 | Functions  and their graphs (2h)
+35 | Quadratic function (2h)
+36 | *Maximum and minimum values of a quadratic trinomial (2h)
+37 | Solving quadratic inequalities (4h)
+38 | *Solving quadratic inequalities with a parameter (2h)
+39 | Revision 4 (1h)
+
+## Unit 5. Rational equations and inequalities
+40 | Algebraic fractions and their properties (3h)
+41 | Operations with algebraic fractions (2h)
+42 | *Algebraic fractions and polynomial division (2h)
+43 | Fractional-rational equations (3h)
+44 | *Methods for solving fractional-rational equations (2h)
+45 | Solving rational inequalities. The interval method. (3h)
+46 | Proving inequalities. Some notable inequalities. (2h)
+47 | *Problems involving maximum and minimum values (2h)
+48 | Revision 5 (1h)
+
+## Unit 6. Elements of combinatorics, probability theory, and statistics
+49 | The problem of systematic enumeration of options (1h)
+50 | The problem of counting different options. The product rule. (1h)
+51 | Permutations. The formula for the number of permutations. (1h)
+52 | More about statistical characteristics. Variance. (1h)
+53 | Random events and their frequency (1h)
+54 | Random events and their probability (1h)
+55 | Revision 6 (1h)
+56 | Total course revision (4h)
+

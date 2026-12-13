@@ -24,10 +24,16 @@ For N input lessons, generate 2 × N separate vertical US Letter pptx files, one
 #3: 1000 meters.
 (For multi-part problems use `#4a: 7`, `#4b: 26`, etc., with one answer per line.)
 (For example: 1 input lesson -> 2 pptx files; 3 input lessons -> 6 pptx files: 3 Regular + 3 Advanced.)
-When multiple lessons are provided together, analyze ALL problems across those lessons and sort them by difficulty:
-- Core concepts & foundational visual examples -> included in both levels (concise in Advanced).
-- Standard / easy drills -> placed in Regular.
-- Hard, multi-step, `*` star challenges, and Olympiad puzzles -> pulled into Advanced (replacing repetitive easy drills so Advanced is genuinely more challenging, not just Regular + 1 extra page).
+When multiple lessons are provided together, analyze ALL problems across the batch, classify each into exactly one bucket, and allocate with the **no-duplicates rule**. These rules are **grade-agnostic and topic-agnostic** — they apply identically to Grade 1 addition, Grade 3 sets, Grade 5 fractions, Grade 7 algebra, and every other grade/topic combination.
+
+**Scope of "course":** a course = one grade at one level. Each Grade-G syllabus has ~50 lessons, so there are TWO courses per grade: Regular Grade-G (all ~50 lessons at the Regular level) and Advanced Grade-G (same ~50 lessons at the Advanced level). The no-duplicates rule binds every lesson in a course together, not just the lessons in the current batch. When a batch extends a course with already-shipped lessons, the duplicate check must include those shipped files from the output folders, not just the current batch's drafts.
+
+- **Core** (that lesson's key definitions, notation introductions, worked examples, visual proofs/models) → Regular AND Advanced of **the same lesson**. This is the ONLY allowed overlap and it lives on the level axis (same lesson, both levels), never on the lesson axis (same level, two different lessons). Tighter in Advanced (shorter headline, trimmed body, 1-row Key Definition where Regular has 2).
+- **Easy / Standard** (guided practice, routine single-operation equations, mental-math drill grids, basic unit conversions, "list / name / identify" rows, 1-step word problems) → Regular only, each in its original lesson's slot. **Dropped from Advanced**, not compacted, not relocated as duplicates.
+- **Hard / `*` Challenge** (multi-step word problems requiring 2+ operations, reverse / backward problems, balance / redistribution puzzles, nested order-of-operations, Olympiad-style logic, animal-count constraint problems, spatial reasoning without a given formula, `*`-starred originals) → Advanced only. Each hard problem has ONE home — its original lesson by default, or redistributed to a different lesson's Advanced if the topic fits better there, but then **removed** from its original slot. Never duplicated across two lessons in the Advanced course.
+
+**Structural differentiation is MANDATORY — see Section 3 rule 4 for the exact check.** Advanced ≠ Regular + one tacked-on Challenge page. Pages 1..N of Advanced must have genuinely different content (fewer easy-drill rows, tighter definitions, `*` problems woven inline).
+
 Keep all math symbols, original illustrations/images, vivid brand colors, and answers accurate, and visually check every page before finishing.
 
 ---
@@ -41,6 +47,15 @@ Keep all math symbols, original illustrations/images, vivid brand colors, and an
 - `lint_build.py build_gradeG_lessonL.py ...` — pre-render linter. Flags em/en-dashes and Homework/Classwork in rendered strings (skips docstrings and `set_notes` args), tight row-step loops that will collide, and `add_rule_box` headlines >70 chars missing a `headline_h` override. Run between Step 3 and Step 4 to save a build+render+inspect cycle.
 - `build_grade3_lesson4.py` — reference generator (legacy; self-contained, pre-dates `byom_helpers.py`). Use it as a visual template for problem layout patterns only. New lesson scripts MUST `import` `byom_helpers` rather than copy its internals.
 **Make sure your helpers enforce the vivid color rules in Section 2** (colored cover pill + colored cover shapes, colored Venn strokes + subtle tints + filled letter rim badges, colored table headers, and real embedded images from `orig_images/`).
+
+**Step 0 — Grade pedagogy lookup (do this BEFORE touching any pptx).** Two per-grade reference files live next to this rules doc; read the Grade G section of each before classifying problems:
+- **`ai-tutor-methodology.txt`** — RMT's per-grade pedagogical framing (K–8). Use the **"Grade N content"** paragraph to confirm what belongs at that grade, and the **"What's new in Grade N"** section (Grades 4, 6, 7, 8) to spot concepts that deserve protection as Core (e.g. fractions in Grade 4, quantifiers in Grade 6, functions in Grade 7, completing-the-square in Grade 8). The tone/conversation moves in that file are for the live AI tutor speaking to a student — they do NOT govern workbook prompt text, which should just state the problem cleanly.
+- **`ai-tutor-syllabi.txt`** — normalized per-grade lesson list (K + Grades 1–8). Format is `<lesson#> | <topic>` with `## Quarter` headings (K / Grades 1–7) or `## Unit` + `### <section>` (Grades 7–8). Use it to:
+  - Look up the official topic for Grade G lesson L: `awk '/^Grade G$/,/^Grade [GH]$/' ai-tutor-syllabi.txt | grep '^L |'` (two-digit lesson numbers need `^L '` not `^L |`).
+  - Tag each problem in the current batch with its lesson's official topic BEFORE running the Section-3-rule-4 Core/Easy/Hard classification.
+  - Do the Section-3-rule-4 Step C cross-course duplicate check: `grep -r 'signature phrase' "Russian Math (BYOM Regular)/Grade {G}/"` for every hard problem's unique phrase, confirming each lands in exactly one lesson across the full ~50/~95/~100-lesson course.
+
+If the syllabi file is missing or out of date, regenerate it with `python /Users/rmt/git/yocoach/scripts/byom-workbook-builder/extract_syllabi.py > ai-tutor-syllabi.txt` (reads from the `syllabi/` folder of PDFs + Grade_8_Syllabus.docx).
 
 **Step 1 — Working directory + venv.** Do all intermediate work in `/tmp/byom_work/` (not in the git repo).
 ```bash
@@ -199,7 +214,7 @@ Specifically watch for:
 
 Repeat Step 4 → Step 6 until every page passes. The montage grid lets you confirm "every page passes" in a single scan without re-visiting every PNG.
 
-**Step 7 — Deliver.** Copy the final pptx files into `/Users/rmt/Documents/RMT/Print/` with their canonical names (`RMT_BYOM_Grade{G}_Lesson{L}_{Topic}_Regular.pptx` and `..._Advanced.pptx`), then report the absolute paths and a one-line QA summary to the user. Do not commit to git unless explicitly asked.
+**Step 7 — Deliver.** Copy the final pptx files into their corresponding canonical paths `/Users/rmt/git/online-math-tutors/byom-book-publishing/Russian Math (BYOM Regular)/Grade {G}/Lessons {Range}/Grade {G}_Lesson/` and `/Users/rmt/git/online-math-tutors/byom-book-publishing/Russian Math (BYOM Advanced)/Grade {G}/Lessons {Range}/`), then report the absolute paths and a one-line QA summary to the user. Do not commit to git unless explicitly asked.
 
 ---
 
@@ -297,10 +312,50 @@ Each Grade has **two distinct books** (**Regular** and **Advanced**). Never mix 
    - Inspect `orig_images/` extracted in Step 2 BEFORE designing slides.
    - Whenever the original slide has meaningful artwork (kids/girls with balls & flowers, 3D cubes, flower vases, sapphires/rubies, fruit/berries, function machines, number lines, geometric figures, or formula images), **embed the real image from `orig_images/` cleanly on the vertical page** (removing ugly white boxes if needed).
    - **NEVER** replace an original picture with text placeholders like `"G1 ball, G2 ball"` or `"Use the rule your teacher shows on the board"`!
-4. **Regular vs. Advanced Multi-Lesson Content Split:**
-   - When given **multiple lessons at a time** (e.g., 2 to 5 lessons in one unit), first classify every problem across the batch into **Core** (key definitions & visual proofs), **Easy/Standard** (guided practice, routine equations, basic drills), and **Hard / `*` Challenge** (multi-step word problems, logic puzzles, `*` questions, spatial reasoning).
-   - **Regular** keeps Core definitions + Easy/Standard practice + accessible puzzles.
-   - **Advanced** keeps Core definitions (tighter), drops repetitive easy drills, and fills those slots with the Hard / `*` Challenge problems pulled across the batch (marking hard problems with the gold `*` badge) so Regular and Advanced genuinely differ in difficulty as well as color.
+4. **Regular vs. Advanced Multi-Lesson Content Split (no duplicates, structural differentiation required).** These rules are grade-agnostic and topic-agnostic — they apply identically whether you are building Grade 1 lesson 4 on counting, Grade 3 lesson 17 on union of sets, Grade 5 lesson 22 on multiplying fractions, or Grade 8 lesson 31 on quadratic equations. Substitute the topic names in the examples below with whatever topic the current lesson covers.
+
+   **Step A — Classify every problem** in the batch into one of three disjoint buckets. No problem is in two buckets.
+   - **Core** — the lesson's key definitions, notation introductions (e.g. `∈`, `∉`, `Ø`, `π`, `≅`, `∠`, `≤`), worked examples that demonstrate the procedure once, visual proofs or models (set loops, Venn diagrams, fraction bars, number lines, area models, geometric constructions, lattice points, coordinate planes).
+   - **Easy / Standard** — guided practice, routine single-operation equations (`x + 215 = 612`, `3/4 × 2 = ?`, `12 ÷ 4 = ?`), mental-math drill grids (4×3 or 4×4 arithmetic), basic unit conversions, "list / name / identify" rows, 1-step word problems where the required operation and the answer unit are both stated in the question.
+   - **Hard / `*` Challenge** — multi-step word problems requiring 2+ operations to reach the answer, reverse / backward problems (given the result, find the input), balance / redistribution / equal-split puzzles, nested order-of-operations, Olympiad-style logic (constraint-based counting such as "N legs, M heads, find animals"), spatial reasoning without a given formula (fold-this-into-a-cube, which-figure-fits), `*`-starred problems in the original.
+
+   **Step B — Allocate with the no-duplicate rule.** A **course** = Grade G at one level. One grade has TWO courses: Regular Grade-G and Advanced Grade-G. Within one course, every original problem appears **exactly once across ALL ~50 lessons**.
+
+   Scope table (✓ = problem may live here, ✗ = may not):
+
+   |                                              | Regular L_k | Advanced L_k | Regular L_m (k≠m) | Advanced L_m (k≠m) |
+   |----------------------------------------------|:-----------:|:------------:|:-----------------:|:------------------:|
+   | Core concept originally from L_k             |     ✓       |      ✓       |         ✗         |          ✗         |
+   | Easy/Standard problem originally from L_k    |     ✓       |      ✗       |         ✗         |          ✗         |
+   | Hard / `*` problem originally from L_k       |     ✗       |      ✓ (home)|         ✗         |     ✓ (if relocated, see below) |
+
+   - **Regular** = Core + Easy/Standard + accessible puzzles, each problem in its original lesson's slot.
+   - **Advanced** = Core (tightened: shorter headlines, trimmed body text, 1-row Key Definition instead of Regular's 2-row) + Hard / `*` Challenges only. Easy drills are **dropped**, not compacted and not relocated as duplicates.
+   - "Pulled across the batch" means selected from the pool of all hard problems and placed in **exactly one** lesson's Advanced. A hard problem may be moved from L3's original slot into L1 Advanced if the topic fits better there — but it is then **removed** from L3 Advanced in exchange, never duplicated. The relocation column (right-most) in the table is EITHER–OR with the home column, never both.
+   - **Only allowed overlap**: a Core concept may appear in BOTH Regular AND Advanced of the **same** lesson. It must not also appear in a different lesson's Regular or Advanced within the same course.
+
+   **Step C — Structural differentiation check (MANDATORY — run before Step 4 render).** For each lesson's `build(level_name, ...)`:
+   - Regular and Advanced MUST call **different** per-page builders for the interior pages, OR a shared builder that branches on `level_name` for more than a `*` badge swap (e.g. drops rows from loops, substitutes problem text, replaces a drill grid with a challenge).
+   - **Forbidden shape**: `build()` for Advanced identical to Regular with one extra `build_adv_challenge_page(...)` appended. If your diff between Regular and Advanced `build()` is purely "appended one slide, no changes to pages 1..N-1", you have failed the split.
+   - **Size invariant**: Advanced total text-run count and file size should be **≥** Regular (reflecting hard problems replacing drills). Advanced smaller than Regular means you dropped drills without replacing them with challenges.
+   - **Cross-batch duplicate check**: run the signature grep against **the full course**, not just the current batch. Include every file already shipped to `Russian Math (BYOM Regular)/Grade {G}/` and `Russian Math (BYOM Advanced)/Grade {G}/` plus the drafts about to be shipped. Pick one unique phrase per hard problem (e.g. a distinctive noun + number pair like `"67 stickers"`, `"21 more legs than noses"`, `"13 cm by 24 cm"`, `"factors of 48"`) and confirm each signature matches exactly one file per level. A single-line shell command works:
+     ```bash
+     SIG='put the unique signature phrase here'
+     for f in \
+       "Russian Math (BYOM Regular)/Grade {G}/"*/*.pptx \
+       "Russian Math (BYOM Advanced)/Grade {G}/"*/*.pptx \
+       /tmp/byom_work/RMT_BYOM_Grade{G}_Lesson*.pptx; do
+         python -c "
+     import sys
+     from pptx import Presentation
+     p = Presentation(sys.argv[1])
+     hits = sum(1 for s in p.slides for sh in s.shapes
+                if sh.has_text_frame and '$SIG' in sh.text_frame.text)
+     if hits: print(hits, sys.argv[1])
+     " "$f"
+     done
+     ```
+     Any output means the signature appears there; there must be exactly one Regular hit and at most one Advanced hit (or vice versa) for each signature, per course.
 
 ---
 
