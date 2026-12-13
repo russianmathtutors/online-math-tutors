@@ -44,7 +44,7 @@ Keep all math symbols, original illustrations/images, vivid brand colors, and an
 - `byom_helpers.py` — **mandatory shared helpers module.** `import` from this instead of copy-pasting palettes, cover chrome, or helper functions into every lesson script. Provides `REG` / `ADV` palettes, `build_cover`, `add_page_chrome`, `add_rule_box`, `add_qbadge`, `add_sub_badge`, `add_dashed_blank`, `add_grid`, `add_venn_loop`, `add_warmup_bar`, `set_notes`, `rm_all_slides`, `layout_by_name`, `footer_for`. With this in place each `build_gradeG_lessonL.py` is ~200–400 lines of *content only*, not ~1000 lines of duplicated plumbing.
 - `pptx_dump.py <path>` — dumps per-slide shapes/text/images/notes as JSON to stdout. (Already guards `notes_slide.notes_text_frame is None` — do not regress.)
 - `extract_images.py <src.pptx> <outdir>` — writes every embedded image to disk.
-- `lint_build.py build_gradeG_lessonL.py ...` — pre-render linter. Flags em/en-dashes and Homework/Classwork in rendered strings (skips docstrings and `set_notes` args), tight row-step loops that will collide, and `add_rule_box` headlines >70 chars missing a `headline_h` override. Run between Step 3 and Step 4 to save a build+render+inspect cycle.
+- `lint_build.py build_gradeG_lessonL.py ...` — pre-render linter. Flags em/en-dashes and `Classwork` / `Check your knowledge` banners in rendered strings (skips docstrings and `set_notes` args; `Homework` is allowed and expected per Section 3 rule 1), tight row-step loops that will collide, and `add_rule_box` headlines >70 chars missing a `headline_h` override. Run between Step 3 and Step 4 to save a build+render+inspect cycle.
 - `build_grade3_lesson4.py` — reference generator (legacy; self-contained, pre-dates `byom_helpers.py`). Use it as a visual template for problem layout patterns only. New lesson scripts MUST `import` `byom_helpers` rather than copy its internals.
 **Make sure your helpers enforce the vivid color rules in Section 2** (colored cover pill + colored cover shapes, colored Venn strokes + subtle tints + filled letter rim badges, colored table headers, and real embedded images from `orig_images/`).
 
@@ -184,8 +184,11 @@ from pptx import Presentation
 for path in ["..._Regular.pptx", "..._Advanced.pptx"]:
     p = Presentation(path)
     blob = "\n".join(sh.text_frame.text for s in p.slides for sh in s.shapes if sh.has_text_frame)
-    assert "Homework"   not in blob
-    assert "Classwork"  not in blob
+    # "Classwork" / "Check your knowledge" banners are forbidden — classwork is implicit.
+    # "Homework" IS required: every lesson must have a visible HOMEWORK section.
+    assert "Classwork" not in blob
+    assert "Check your knowledge" not in blob
+    assert "HOMEWORK" in blob or "Homework" in blob, "every lesson must have a Homework section"
     assert "—"     not in blob   # em-dash
     assert "–"     not in blob   # en-dash
     assert "⚽"     not in blob   # font-missing glyph on Mac renders as a tofu/black dot
@@ -303,9 +306,13 @@ Each Grade has **two distinct books** (**Regular** and **Advanced**). Never mix 
 
 ## 3. Curriculum, Artwork Preservation & Branding Rules (Non-Negotiable)
 
-1. **NO `"Homework"` or `"Classwork"` labels anywhere!**
-   - Teachers decide which problems are done in class vs. assigned for home practice.
-   - Number all problems in one continuous sequence per lesson (`1, 2, 3, ...`).
+1. **Every lesson ends with a dedicated Homework section** marked by a page break + `HOMEWORK` title bar.
+   - **"Classwork" is implicit, never labeled.** Problems before the Homework break are just the lesson's main sequence. Do NOT print a `Classwork` or `Check your knowledge` label on any slide — that was a Peterson artifact we intentionally drop.
+   - **"Homework" IS labeled.** The Homework section always appears, and always with a visible `HOMEWORK` title bar on its own page.
+   - **Which problems go into Homework.** If the Peterson original has an explicit Homework section (its slides carry the `Homework` header), those problems become the Homework section verbatim. If the original has no Homework section, promote the LAST **30–40 %** of the lesson's problems into Homework (round up): a 7-problem lesson → 3 in Homework, a 10-problem lesson → 4, a 5-problem lesson → 2.
+   - **Numbering runs continuously, not restarting at the Homework break.** Problems are `1, 2, 3, …, N` across both classwork and homework. (The Peterson originals restart Homework at `#1`; renumber on your way out.)
+   - **Homework respects the Regular vs Advanced split (rule 4 below).** Easy/Standard homework problems → Regular only; Hard/`*` homework problems → Advanced only; Core homework problems → both books. The no-duplicates rule binds across the course exactly as it does for classwork.
+   - A lesson whose Homework section would be empty after applying the Regular vs Advanced split for a given level (e.g. all the hard problems went to Advanced) MUST still show the HOMEWORK page break in that book but may contain only a note like "No homework for this level" — the structural presence is what the student + teacher expect.
 2. **Mandatory `"Build Your Own Math"` branding:**
    - Must appear clearly on every Cover (`BUILD YOUR OWN MATH`), every interior page header (`Build Your Own Math`), and every footer (`Russian Math Tutors · Build Your Own Math · ...`).
 3. **ALWAYS Extract & Reuse Original Illustrations (NEVER Downgrade to Plain Text!):**
@@ -423,7 +430,7 @@ Before marking any generated lesson complete, Claude Code MUST verify:
 - [ ] Passed Step 5 structural + text QA and Step 6 full-page visual QA on EVERY slide (`1020 × 1320` PNG).
 - [ ] **Visual richness check:** Cover keeps the colored top-right level pill, colored eyebrow, and colored shapes; tables have colored primary/secondary headers; Euler-Venn loops have colored strokes, subtle tints, and filled letter badges; all original illustrations from `orig_images/` were embedded cleanly (zero `"G1 ball"` text downgrades!).
 - [ ] **Zero overlaps/clipping:** No text crosses over diagram loops, callout box edges, or footer hairlines.
-- [ ] Zero occurrences of `"Homework"` or `"Classwork"` anywhere on any slide.
+- [ ] Zero occurrences of `"Classwork"` or `"Check your knowledge"` on any slide (classwork is implicit). Exactly one `HOMEWORK` title bar in each lesson's book, at the dedicated Homework-section page break.
 - [ ] Zero em-dashes (`—`) or en-dashes (`–`) anywhere on any slide.
 - [ ] All standard question badges use ONE consistent book color; all `a–e` sub-badges use ONE consistent tint; only `*` hard challenges use the challenge highlight.
 - [ ] Every single math calculation, set equality, unit conversion, and Speaker Notes answer key independently double-checked.
