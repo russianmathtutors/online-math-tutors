@@ -222,12 +222,13 @@ Always start from the official Master Template matching the book level — **nev
 | Property | Exact Specification |
 |---|---|
 | **Canvas Size** | **US Letter Portrait:** `8.5 × 11.0 in` (`612 × 792 pt`) |
-| **Safe Content Margins** | Left `x = 0.65 in` (binding clearance), Right edge `x = 7.75 in` (`width = 7.10 in`) |
-| **Header Chrome (Master)** | Top-left official RMT thick logo (`0.65, 0.36`), `"Build Your Own Math"` brand text, top-right level badge (`REGULAR` or `ADVANCED`), hairline at `y = 0.84 in`, plus clean top running index on every interior page: `Grade G, Lesson L: <lesson-title>` |
-| **Book / Chapter Structure** | **1 Book Cover per Grade** (`Grade G Regular` / `Grade G Advanced` — NOT a dark full-page cover before every lesson inside a full grade book). Every new lesson/chapter starts on a clean white page with a structured centered textbook heading banner (`Lesson L: <lesson-title>` flanked by crisp horizontal rules) and framed topic bar below. |
-| **Outer Lesson Edge Tab** | Top-right edge marker `x = 7.94, y = 0.39, w = 0.56, h = 0.96` showing `LESSON` + lesson number |
-| **Footer Chrome** | Hairline at `y = 10.30 in`; footer text at `y = 10.40 in`: `Russian Math Tutors · Build Your Own Math · Grade X (Regular|Advanced) · Lesson Y: Topic`; page number flush right at `x = 7.15..7.75` |
-| **Slide Layouts** | `BYOM Regular Cover`, `BYOM Regular Page`, `BYOM Regular Blank` (and `Advanced` equivalents) |
+| **Safe Content Margins** | Left `x = 0.65 in` (binding clearance), Right edge `x = 7.77 in` (`width = 7.12 in`), leaving clean `0.21 in` breathing space before the full-height right side strip (`x = 7.98..8.50`) |
+| **Whole-Grade Title Cover (ONLY 1 per Grade Book — NO dark cover per lesson!)** | **1 Grade Book Cover** (`BYOM Regular/Advanced Cover`) + **1 Clean White Inner Title Page** (`BYOM Regular/Advanced Title Page`, says `Complete Grade Workbook`, never `Lessons 1-10`) are used **ONLY ONCE for the whole Grade book**. **NEVER** add a dark full-page cover slide to individual lesson files (saves printer ink!). |
+| **Top of Every Page (Peterson-Style Bar)** | Sleek full-width tinted running header bar (`x = 0.65..7.98, y = 0.26..0.64, h = 0.38 in`, flowing seamlessly into the right side strip): Left displays **`Grade G, Lesson L: <lesson-title>`** (`9.8 pt` Bold); Right displays `Build Your Own Math` + compact `REGULAR` / `ADVANCED` pill. |
+| **Lesson Page 1 Opener vs. Continuation Pages** | **Every individual lesson starts directly on Page 1 (`BYOM Regular/Advanced Page`)** with a compact white Lesson Opener header (`y = 0.84..1.73`, taking `< 20%` of the page — strictly `<= 30%` max, low printer ink: small RMT logo + `LESSON L` kicker + `Name: ______` + bold Lesson Title + crisp double hairline). **Continuation pages (Page 2+)** skip the opener and start problems straight at `y = 0.90` directly under the top bar (saving `+0.70 in` of math workspace!). |
+| **Side of Every Page (RSM Full-Height Strip)** | Full-height vertical colored outer strip (`x = 7.98..8.50, y = 0..11.0, w = 0.52 in`, Emerald `#16A961` on Regular / Deep Navy `#0F2D74` on Advanced): **`LESSON` + `#`** at top (`y = 0.18..0.94`), rotated vertical `RUSSIAN MATH TUTORS · BUILD YOUR OWN MATH` + white RMT hand icon in lower spine, and **Page Number** centered cleanly at bottom (`y = 10.22..10.68`). |
+| **Footer Chrome** | Subtle hairline at `y = 10.34 in`; footer left: `Grade G Regular/Advanced · Build Your Own Math`; footer right: `© Russian Math Tutors`. |
+| **Slide Layouts** | `BYOM Regular Cover`, `BYOM Regular Title Page`, `BYOM Regular Page`, `BYOM Regular Blank` (and `Advanced` equivalents) |
 
 ---
 
