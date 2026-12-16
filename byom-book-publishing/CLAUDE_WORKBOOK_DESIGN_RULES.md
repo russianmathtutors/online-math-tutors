@@ -244,7 +244,7 @@ Always start from the official Master Template matching the book level — **nev
 | **Whole-Grade Title Cover (ONLY 1 per Grade Book — NO dark cover per lesson!)** | **1 Grade Book Cover** (`BYOM Regular/Advanced Cover`) + **1 Clean White Inner Title Page** (`BYOM Regular/Advanced Title Page`, says `Complete Grade Workbook`, never `Lessons 1-10`) are used **ONLY ONCE for the whole Grade book**. **NEVER** add a dark full-page cover slide to individual lesson files (saves printer ink!). |
 | **Top of Every Page (Peterson-Style Bar)** | Sleek full-width tinted running header bar (`x = 0.65..7.98, y = 0.26..0.64, h = 0.38 in`, flowing seamlessly into the right side strip): Left displays **`Grade G, Lesson L: <lesson-title>`** (`9.8 pt` Bold); Right displays `Build Your Own Math` + compact `REGULAR` / `ADVANCED` pill. |
 | **Lesson Page 1 Opener vs. Continuation Pages** | **Every individual lesson starts directly on Page 1 (`BYOM Regular/Advanced Page`)** with a compact white Lesson Opener header (`y = 0.84..1.73`, taking `< 20%` of the page — strictly `<= 30%` max, low printer ink: small RMT logo + `LESSON L` kicker + `Name: ______` + bold Lesson Title + crisp double hairline). **Continuation pages (Page 2+)** skip the opener and start problems straight at `y = 0.90` directly under the top bar (saving `+0.70 in` of math workspace!). |
-| **Side of Every Page (RSM Full-Height Strip)** | Full-height vertical colored outer strip (`x = 7.98..8.50, y = 0..11.0, w = 0.52 in`, Emerald `#16A961` on Regular / Deep Navy `#0F2D74` on Advanced): **`LESSON` + `#`** at top (`y = 0.18..0.94`), rotated vertical `RUSSIAN MATH TUTORS · BUILD YOUR OWN MATH` + white RMT hand icon in lower spine, and **Page Number** centered cleanly at bottom (`y = 10.22..10.68`). |
+| **Side of Every Page (RSM Full-Height Strip)** | Full-height vertical colored outer strip (`x = 7.98..8.50, y = 0..11.0, w = 0.52 in`, Emerald `#16A961` on Regular / Deep Navy `#0F2D74` on Advanced): **`LESSON` + `#`** at top (`y = 0.18..0.94`), rotated vertical **`Grade G · Lesson L · <Lesson Title>`** (reads bottom→top) mid-spine, white RMT hand icon just above the page number (lower spine), and **Page Number** centered cleanly at bottom (`y = 10.22..10.68`). The vertical text is the lesson identifier — NOT RMT branding, which already appears on the top bar. |
 | **Footer Chrome** | Subtle hairline at `y = 10.34 in`; footer left: `Grade G Regular/Advanced · Build Your Own Math`; footer right: `© Russian Math Tutors`. |
 | **Slide Layouts** | `BYOM Regular Cover`, `BYOM Regular Title Page`, `BYOM Regular Page`, `BYOM Regular Blank` (and `Advanced` equivalents) |
 
@@ -434,3 +434,401 @@ Before marking any generated lesson complete, Claude Code MUST verify:
 - [ ] Zero em-dashes (`—`) or en-dashes (`–`) anywhere on any slide.
 - [ ] All standard question badges use ONE consistent book color; all `a–e` sub-badges use ONE consistent tint; only `*` hard challenges use the challenge highlight.
 - [ ] Every single math calculation, set equality, unit conversion, and Speaker Notes answer key independently double-checked.
+- [ ] Vision curation pass ran on every per-problem image (see §8.1) — zero decorative mascots, formula-as-PNG, or shape-page banners attached to problems.
+- [ ] Zero problems reference a figure (`"figure below"`, `"shown below"`, `"ℓ₁ ℓ₂ ..."`, `"each of the eight sketches"`) without either an attached figure or a scratch grid for the student to draw it (see §8.2).
+- [ ] Every problem that has no sub-items has either a scratch grid, an `Answer: ___` line, or an attached figure (see §8.3) — never raw whitespace below a prompt.
+
+---
+
+## 8. Automation Pipeline Rules (pptx → curated workbook)
+
+The pipeline that transforms source pptx decks into final workbooks runs in a fixed order; each step has a dedicated script, and later steps must not require manual cleanup. If a step produces output that needs patching per-lesson, the step is buggy — fix the step, not the lesson.
+
+**Build order:** `backfill_images.py → curate_images.py → detect_image_sub_mismatch.py → split_merged_subs.py → detect_broken_figures.py → ensure_homework_divider.py → assign_figures.py → assign_workspace.py → extract_decoder_grid.py → scrub_prompts.py → americanize.py → compact_pages.py → renumber_sequential.py → render_lesson.py`. Drive with `build_lesson.py <lesson>.yaml`.
+
+### 8.0-pre Grade Shift + 72-Lesson Year (THE RULE THAT GOVERNS WHICH SOURCE PDF)
+
+**Before any content work on a new grade:** confirm which Peterson grade is the source and what topic order Our grade is in. This rule governs every other rule in §8.
+
+**Regular vs Advanced use DIFFERENT mappings:**
+
+- **Regular books**: quarterly-shift (described below). Each Our-grade = 3 consecutive Peterson quarters compressed into 72 slots. K and G1 special-cased.
+- **Advanced books**: 1-to-1 with Peterson TOC. Our G_N Advanced = Peterson G_N (same grade number, no shift, full Peterson curriculum). E.g. Our G3 Advanced L1 = Peterson G3 Ч.1 Урок 1 (Sets and their Elements, not Multiplication Table for 5).
+
+This means Regular and Advanced books for the SAME Our-grade cover **different topics**, not just different difficulty levels of the same topic. Both books have 72 lesson slots.
+
+### Regular quarterly-shift details:
+
+**The shift is QUARTERLY, not annual.** Each Our-grade consumes 3 consecutive Peterson quarters. The cursor advances by 3 Peterson quarters per Our-grade year. Peterson ~100 lessons/grade = ~25 lessons/quarter → 3 quarters = ~75 Peterson lessons mapped into 72 Our-slots (small compression per grade, near-perfect fit). Peterson's end-of-year Повторение lives in its Q4 slot, so each Our-grade's HW naturally gets some Повторение mixed in from the Peterson Q4 it consumes.
+
+**Full K-G10 → Peterson quarter mapping (authoritative):**
+
+| Our-grade | Peterson quarters (CW source) |
+|---|---|
+| Our K   | Peterson K (all 4 quarters; ~1 Q surplus → extra HW within Our K) |
+| Our G1  | Peterson G1 (all 4 quarters; ~1 Q surplus → extra HW within Our G1) |
+| Our G2  | Peterson G2 Q1 + Q2 + Q3 |
+| Our G3  | Peterson G2 Q4 + Peterson G3 Q1 + Q2 |
+| Our G4  | Peterson G3 Q3 + Q4 + Peterson G4 Q1 |
+| Our G5  | Peterson G4 Q2 + Q3 + Q4 |
+| Our G6  | Peterson G5 Q1 + Q2 + Q3 |
+| Our G7  | Peterson G5 Q4 + Peterson G6 Q1 + Q2 |
+| Our G8  | Peterson G6 Q3 + Q4 + Peterson G7 Q1 |
+| Our G9  | Peterson G7 Q2 + Q3 + Q4 |
+| Our G10 | Peterson G8 Q1 + Q2 + Q3 |
+
+(Peterson G8 Q4 is the only unmapped tail — likely banks into Our G10 extra HW.)
+
+**Topic source is Peterson itself, NOT any separate BYOM syllabus file.** `ai-tutor-syllabi.txt` is for a separate AI-tutor product and MUST NOT be used as the BYOM lesson spec. Each Our-grade lesson's topic = the Peterson Урок title at its quarter position (translated/americanized). The older `syllabi/Grade_*.pdf` BYOM syllabi are also deprecated for this purpose.
+
+**K/G1 surplus handling:** The ~2 surplus quarters from Peterson K + G1 distribute as EXTRA HW across Our K + Our G1 lessons themselves. Do NOT spill into Our G2's HW bank.
+
+Peterson PDFs live at `./Russian Math (BYOM)/Grade N/` (textbook `Часть 1/2/3` + workbook `Раб. тетр. Ч.1/2/3`).
+
+**School-year schedule:** RMT is an after-school supplement meeting **twice per week × 36 weeks = 72 lessons per grade**. Every Our-grade has lesson slots L1..L72. The authoritative topic order lives at `ai-tutor-syllabi.txt`.
+
+**Topic-matched, NOT offset-matched.** Peterson teaches concepts in a Russian pedagogical order that does not match American first-day-of-school. For each Our-grade lesson topic, locate the Peterson-one-grade-back Урок that teaches THAT topic — the mapping is scattered across all 3 Parts of Peterson's textbook. Example from the G3 map (`/tmp/byom_extract/workbook_g2_topic_map.json`):
+
+- Our G3 L1 "Order of operations" ← Peterson G2 Part 2 **Урок 44** (not L1!)
+- Our G3 L2 "Decision algorithms" ← Peterson G2 Part 3 **Уроки 33-34**
+- Our G3 L3 "Right angle" ← Peterson G2 Part 2 **Урок 38**
+
+Build the per-grade topic map (`workbook_g{peterson_grade}_topic_map.json`) BEFORE authoring any lesson in that grade.
+
+**End-of-year Повторение banks forward as extra HW.** Peterson's end-of-year review sections (G2 L59, L78, L90-95, and equivalents in other grades) are NOT consumed by any Our-grade lesson's CW/HW directly. They bank as EXTRA HW to pad lessons whose primary Peterson source produced thin HW (< 3-4 problems). Distribution density is inversely proportional to existing HW count — see [[feedback-review-hw-budget]].
+
+**Volume math + rolling backlog.** Peterson ≈ 95-100 Уроки per grade (3 Parts × ~30 lessons each). Our-grade ≈ 72 slots. So Peterson has MORE material than we need; the ~20-25 surplus Уроки per grade bank forward: they feed the review-HW bank for the current grade AND shift to NEXT year's grade (helping fill Our G9/G10 where direct Peterson match thins out). The backlog **keeps shifting year-to-year** — each year's syllabus/map must reconcile what was consumed vs what remains available.
+
+Related memory: `project_grade_shift_rule.md`, `feedback_textbook_vs_workbook.md`, `feedback_review_hw_budget.md`, `reference_peterson_workbook_pdfs.md`.
+
+### 8.0 Peterson-Faithful Content Policy (HIGHEST-PRIORITY RULE)
+
+**All problem text must be Peterson's actual text, Americanized but not rewritten.** The only content fabrication allowed is unit and language normalization (§8.10). Specifically:
+
+- **Prompts are Peterson-verbatim.** No themed word problems with named characters ("Teacher Tom…", "Ladybug Mira…") unless Peterson's original has that character.
+- **No scaffolding or hints** added to prompts ("Hint: think of…", "(remember that…)" — strip all of these).
+- **No warmup or key-definition boxes** in page_plan that weren't in Peterson. The classroom explanation lives inside Peterson's own figure/diagram (e.g., Peterson's `S = a · b` definition appears inside CW#1's figure crop); do NOT fabricate a separate "KEY RULE" box.
+- **No cover `tagline` / `extras` / `objectives` prose** — strip from `cover:` since those were agent-authored.
+
+If an earlier authoring pass fabricated prompts (they always did, before this rule), rebuild from the draft YAML (`our_g3/pg2_l{N}/grade2_lesson{N}.draft.yaml`) and workbook extraction (`workbook_g2_l{N}.yaml`) verbatim, then run the pipeline.
+
+**Allowed exceptions (clarifications only):**
+- When Peterson's figure provides context lost in our cropping (e.g., the 1cm grid background), add a single parenthetical: `"(each small square is 1 cm × 1 cm)"`.
+- Unit/currency Americanization (rubles → cents, Cyrillic → Latin equivalents, `m2` → `m²`).
+- **Word-order Americanization** for awkward literal translations from Russian. Examples: `"What don't you yet know?"` → `"What don't you know yet?"`, `"The number which multiplied by itself..."` → `"The number that, multiplied by itself..."`. Preserve Peterson's meaning and pedagogical intent; rewrite only the word order / connective to match idiomatic US English. Does NOT mean adding new content, hints, or named characters.
+
+### 8.0a Regular vs Advanced Differentiation (Peterson-Faithful)
+
+Under §8.0, Peterson is a single book — no built-in difficulty split. We differentiate R vs A via:
+
+- **Regular HW** = Peterson workbook (Раб. тетр.) core problems only (non-starred).
+- **Advanced HW** = Peterson workbook core PLUS the workbook's ○* starred (harder) problems.
+- **All CW problems are `difficulty: core`** — same CW in both books.
+- Advanced books therefore have strictly ≥ as many HW problems as Regular, differing only when Peterson marked workbook problems with ○*.
+
+Mechanism: the compactor's level-aware weight filter (§8.4) drops `difficulty: hard` from Regular, `easy` from Advanced. Mark workbook ○* problems as `difficulty: hard, challenge_star: true` so they land in Advanced only.
+
+### 8.0b Vague-Prompt Content Repair
+
+Peterson prompts ending in `":"` with no attached figure and no subs ("Compare the expressions:", "Solve the equations:", "Solve the problems:") have their actual content as free-floating text on the source slide. Our extractor captures the prompt header but misses the expression/equation text.
+
+**Fix**: inspect the Peterson source slide (rendered PNG) and add the missing expressions/equations as `subs: [{label, text}, ...]` on the problem. For L13 CW#5 "Compare the expressions:", Peterson slide 5 lists 6 pairs (8·5 vs 5·8, etc.); those go into subs.
+
+Automation target: a pipeline step `complete_vague_prompts.py` that spawns a vision agent per lesson to read source slides and fill missing subs for any problem matching the vague-prompt pattern. Not yet built; patched manually per lesson in the current pilot.
+
+### 8.1 Vision Image Curation (strict, agent cannot mutate YAML)
+
+Every image attached to a problem by `backfill_images.py` must pass a strict keep/drop review. **KEEP** only if the image is a figure the problem text directly references or that illustrates problem content (labeled figures, specific shapes to sort, a tool the problem names). **DROP** cartoon mascots (bees, owls, kids-with-ruler), section banners, formula-as-PNG, generic decorative shapes, and anything whose connection to the specific problem isn't obvious from the prompt. When in doubt, DROP — fewer good images > many ambiguous ones.
+
+**Separation of concern (prevents reporting-vs-action slip):** the vision agent writes a `<lesson>.curation.json` decision ledger. `curate_images.py` applies the ledger to the YAML. The agent never mutates the YAML directly. `curate_images.py` verifies every path in `keep` exists in the original attachment list and fails loudly on mismatches.
+
+### 8.2 Broken-Figure Detection (automatic deletion or scratch-grid assignment)
+
+Problems whose text references a figure but have no attached image are classified by `detect_broken_figures.py`:
+
+- **DO-IT** (text contains `draw / mark / sketch / color / fold / construct / place / measure / build`, or subs describe the figure textually like `"Letter L (one vertical stroke + ...)"`): student creates the figure themselves. Automatically add `scratch_grid_h: 2.0`. **IMPORTANT:** DO-IT loses to NEEDS-FIGURE whenever the text refers to a specific labeled or numbered figure the student is supposed to operate on (e.g., `"place the set-square at each labeled vertex A-G"` — the student can't do the action without the pre-drawn labeled house). See `OPERATE_ON_EXISTING` in the classifier.
+- **NEEDS-FIGURE** (text references a specific labeled figure, a numbered series of sketches, or lettered lines like `ℓ₁ ℓ₂ ℓ₃ ℓ₄` — and we don't have the source figure): automatically delete the problem from `original_problems` and prune it from `page_plan` (both levels). Strip dangling `hline`s and drop empty continuation pages.
+  - The regex catches: `"figure below/above/shown"`, `"on the grid"`, `"ℓ₁ ℓ₂ ..."`, `"each of the eight sketches"`, `"3 numbered shapes"`, `"Three polygons are shown"`, `"tip-angle"`, `"each tip/vertex/corner"`, `"'mountain/arrow' shapes"` (scare-quoted figure names), and labeled polygon references like `"triangle ABC"`, `"pentagon KLMNP"`.
+  - When extending, add patterns to `FIGURE_REFS` in `detect_broken_figures.py` — never patch per-lesson.
+
+### 8.3 Workspace Assignment (no bare prompts)
+
+`assign_workspace.py` ensures every problem has writing space. Applied in order; first match wins:
+
+1. Has subs → each sub already has a dashed answer blank; do nothing.
+2. Has image(s) → add `answer_line: true` for the final answer below the figure.
+3. Has `scratch_grid_h` → grid is the workspace; do nothing.
+4. Prompt < 220 chars (short word problem) → add `answer_line: true`.
+5. Else (long practical / decoder problem, no figure, no subs) → add `scratch_grid_h: 1.4`.
+
+Idempotent: never overwrites a field set by an earlier step (e.g. `detect_broken_figures.py`'s grid assignment survives).
+
+### 8.4 Page Packer (look-ahead with title budget)
+
+`compact_pages.py` packs blocks into pages with `PAGE_WEIGHT_BUDGET = 4.5` (1 slot ≈ 2.2" vertical). The packer is **level-aware**: problems whose difficulty is filtered out of the current book (easy in Advanced, hard in Regular) are skipped entirely so they don't leave dead space. The packer uses **look-ahead first-fit**: when the current problem fills most of the budget, scan remaining problems for the largest one that still fits in the slack — prevents 4" of bottom-page whitespace.
+
+**Title weight:** a page with a section title costs an extra `0.4` slot (~0.88"). Titles longer than 42 characters auto-expand to two lines in the renderer; the extra line is already accounted for in the title weight.
+
+### 8.5 Renderer Hydration (block-level fields propagate from problem definition)
+
+`hydrate_block` in `render_lesson.py` copies `scratch_grid_h` and `answer_line` from the `original_problems` entry to the `page_plan` block before rendering. Without this, workspace fields set anywhere in the problem definition are silently ignored.
+
+### 8.6 Full-Height Side Strip (chrome — §1 rule, enforced here)
+
+`byom_helpers.add_page_chrome` draws the full-height colored strip (`x = 7.98..8.50, y = 0..11.0`) spec'd in §1. It must receive `grade` and `lesson_title` so it can render the vertical mid-spine identifier `Grade G · Lesson L · <Title>` (rotated 270°, reads bottom→top). Elements in z-order along the strip:
+
+1. Top (`y = 0.22..0.96`): small `LESSON` kicker + big `#` numeral in white.
+2. Middle (centered at `y ≈ 6.0`): rotated `Grade G · Lesson L · <Title>`, size 9pt, white.
+3. Lower spine (`y ≈ 9.68`): white RMT hand icon from `assets/rmt_logo_reg.png` or `rmt_logo_adv.png`.
+4. Bottom (`y = 10.22..10.64`): page number centered, 13pt bold white.
+
+Prior versions drew only a small top-right tab AND put "RUSSIAN MATH TUTORS · BUILD YOUR OWN MATH" in the vertical slot. Both were wrong. RMT branding already lives on the top bar; the strip's vertical text is the lesson identifier.
+
+### 8.1a Image / Sub-Item Mismatch Detector (vision-agent verdict ledger)
+
+The authoring pipeline sometimes merges two distinct Peterson exercises into one YAML entry — a problem has an image that asks for one thing and sub-items that ask something unrelated. Students see both and can't tell which to solve. CW#20 in L3 is the canonical example (image = 4 part-whole diagrams `a-d` with 129/x/-96 etc; subs = 3 unrelated word-form items `Whole 85 parts x & 37` etc).
+
+`detect_image_sub_mismatch.py` mirrors the curation pattern (agent separates from mutation):
+1. **Input dump**: for every problem with BOTH an image AND subs, writes `<lesson>.mismatch_input.json` containing the problem number, prompt, image paths, sub list, and `figure_description`.
+2. **Vision agent** (spawn per lesson) reads the manifest, views each image, judges whether the subs describe the SAME exercise, writes `<lesson>.mismatch.json` with per-problem verdicts:
+    - `"match"` — no-op (default).
+    - `"mismatch_split"` — auto-duplicate the problem into `<N>a` (image + stripped subs — author must repopulate subs matching the image) and `<N>b` (subs only, no image).
+    - `"mismatch_drop_image"` — strip the image, keep the subs.
+    - `"mismatch_drop_subs"` — strip the subs, keep the image.
+3. **Apply**: `--apply` reads verdicts and mutates the YAML + propagates splits into both page_plan levels (adds an hline + new `from: <N>b` block right after the original).
+
+`build_lesson.py` runs the dump stage automatically; it runs `--apply` only if the verdicts file exists. The mismatch verdicts file is a CURATION ARTIFACT — keep it checked into source alongside the lesson YAML so the pipeline is reproducible.
+
+### 8.2b Merged Sub-Item Splitting (Latin + Cyrillic sub markers)
+
+`split_merged_subs.py` repairs sub-items where the Peterson pptx extractor failed to detect a sub-label boundary. Peterson's slide text uses a mix of Latin (`a) b) c)`) and Cyrillic (`а) б) в) с)`) markers; the extractor only knew Latin, so it merged b+c when the slide used Cyrillic `с)` for sub c.
+
+**Regex handles**: Latin a-f, Cyrillic а-е (full Russian alphabet positions), AND homoglyph characters (`с`/`е`/`х`/`р`/`о`/`у` that LOOK like Latin letters but are Cyrillic — Peterson's transcribers often used them interchangeably). When a sub text contains an embedded `[letter])` whose letter is the next expected sub-label in sequence, split at that boundary.
+
+Runs between `detect_image_sub_mismatch.py` and `detect_broken_figures.py` so later steps see the correctly-split subs.
+
+### 8.4a Sequential Renumbering (run AFTER the compactor)
+
+`renumber_sequential.py` walks the final `page_plan` in reading order and assigns problem numbers `1, 2, 3, …` per level. Without this step, problems keep whatever `renumber` the authoring pass baked in, and the compactor's look-ahead packer reorders them freely — the student sees `#1 #2 #5 #3 #4 #20 #13 …` which is a bug.
+
+Challenge-star status is preserved via `challenge_star` on the problem (hydrated onto the block); the renderer appends `*` to the sequential number. Regular and Advanced number independently (each starts at 1). Idempotent — always rewrites from scratch so it's safe after any further compactor pass.
+
+### 8.7a Decoder Puzzle Answer Strip
+
+Peterson decoder puzzles end their prompt with `"...in the answer grid [4, 1, 7, 5, 21, 3, 27, 18]."`. The bracket list is the ordered sequence of target numbers; the student computes each labeled expression, matches each result to its slot in the grid, and reads the letters left-to-right to reveal a word.
+
+`extract_decoder_grid.py` scans each prompt, moves the inline `[...]` list to a structured YAML field `decoder_grid: [list of ints]`, and strips the phrase from the prompt. The renderer draws a horizontal strip of N dashed slots (letter slot ~0.46" tall for student handwriting) with the target number printed in bold below each slot. One row per decoder problem, centered horizontally, immediately after the sub-items.
+
+Compactor charges `1.10"` of vertical weight per decoder strip. Without this step, the student has to mentally reconstruct the answer grid from the bracket list in the prompt — confusing enough to fail a spot-check even when the arithmetic sub-items are clear.
+
+### 8.7 Prompt Scrubbing (enforces §5.5 anti-slop rules on authored text)
+
+`scrub_prompts.py` walks **every rendered text field**:
+- `original_problems[].prompt`, `[].subs[].text`, `[].answer_notes`
+- `cover.tagline` / `cover.extras` / `cover.objectives`
+- `title`
+- `page_plan[regular|advanced][].blocks[].body` / `.headline` / `.kicker` / `.text` — covers `key_definition`, `warmup`, and any future block that renders prose.
+
+Replaces em-dash (`—`) and en-dash (`–`) with ` · ` (middot with spaces, when flanked by spaces) or `-` (hyphen, when inside a word boundary). Regex compiled with `re.DOTALL` so dashes adjacent to newlines are caught. Runs 3 passes so chains like `-–E` (hyphen then en-dash) and `—word—` (overlapping) are fully resolved.
+
+**Speaker-notes exemption (clarification of §3.5 vs §7):** The §7 QA check "zero em-dashes anywhere on any slide" means the VISIBLE body of every slide. Speaker Notes (hidden from the student, only visible in presenter view) are NOT included — §3.5 applies there. The scrub pipeline does not touch speaker notes.
+
+### 8.7b Americanize Also Walks Page-Plan Blocks
+
+`americanize.py` uses the SAME field list as `scrub_prompts.py`, including `page_plan[].blocks[].{body,headline,kicker,text}`. Russian names, British spellings, currency, and `:` → `÷` all apply to key-definition bodies etc., not just `original_problems`. When adding a new text field that renders to a slide, update BOTH scripts.
+
+### 8.1d-RUNBOOK Canonical auto-pipeline (NEW primary workflow — replaces the agent-driven md-prompt flow for landscape→vertical conversions)
+
+**Use this pipeline — do NOT ask an agent to write a custom Python build script.** The agent-driven approach historically produced files with silent figure drops, Grade 0 labels, content overflowing the footer, swapped figure/prompt pairings, and 1-problem-per-page waste. The auto-pipeline below enforces all §1 / §8.0 / §8.0-pre / §8.1 / §8.6 / §8.10 / §8.11 rules deterministically.
+
+**4 commands per lesson:**
+
+```bash
+# 1. Extract landscape → YAML (prompts auto-paired to figures by spatial containment,
+#    TABLE+GROUP composites unioned, baked-in text stripped, assets cropped clean)
+python3 /tmp/byom_extract/landscape_to_yaml.py \
+    "Russian Math (BYOM)/<Grade>/Lessons N-N/<landscape>.pptx" \
+    our_<grade>_lesson<L>.yaml \
+    --grade <K|1|2|...|8> --lesson <L> --title "<Topic>" \
+    --asset-dir /tmp/byom_extract/<grade>_l<L>_assets
+
+# 2. Pack problems into pages (4.2-slot budget, calibrated per-image weight 0.6-1.4)
+python3 /tmp/byom_extract/compact_pages.py our_<grade>_lesson<L>.yaml
+
+# 3. Re-number problems sequentially within CW/HW
+python3 /tmp/byom_extract/renumber_sequential.py our_<grade>_lesson<L>.yaml --apply
+
+# 4. Render both Regular and Advanced pptx
+python3 /tmp/byom_extract/render_lesson.py our_<grade>_lesson<L>.yaml
+
+# 5. Deliver
+cp RMT_BYOM_<Grade>_Lesson<L>_*_Regular.pptx  "Russian Math (BYOM Regular)/<Grade>/Lessons <range>/"
+cp RMT_BYOM_<Grade>_Lesson<L>_*_Advanced.pptx "Russian Math (BYOM Advanced)/<Grade>/Lessons <range>/"
+```
+
+**What the pipeline does automatically (no manual steps):**
+- Parses "#N text" prompts from landscape slides (prompt text + y+x bounding box per problem)
+- Side-by-side prompts on same row → split by x-range
+- Strips ALL text runs (standalone + nested-in-groups) from the clean rendering so no prompt/baked-in text leaks into figure crops
+- Pairs each prompt with figure shapes (GROUP, TABLE, PICTURE) by spatial containment of figure centers
+- Prefers GROUP/TABLE over standalone PICTURE (filters decorative mascots automatically)
+- When multiple shapes belong to one problem (e.g., table grid + pattern overlay), extracts their union bounding box as a single asset
+- Normalizes prompt whitespace (collapses `\s+` → single space)
+- Writes YAML with `asset:` field pointing to clean PNG
+- Compactor packs 3-4 image-bearing problems per page (image weight 0.6 for 1 image)
+- Renderer adds Grade+Lesson eyebrow (Grade K for grade=0), Name field, full-height side strip with mirror margins, HOMEWORK banner with 45° hatching, correct per-grade palette
+- Americanization (× / ÷ / commas / character roster) applied per §8.10
+
+**When to use the legacy agent-driven flow** (RUNBOOK §1-8 below): only when the landscape source is unusually structured (tables inside tables, embedded video, custom SmartArt) and the auto-pipeline can't extract cleanly. In practice this is rare.
+
+### 8.1d Landscape-pptx Source Preference (NEW — supersedes raster extraction when available)
+
+When RMT already has an English/Americanized landscape pptx version of the Peterson lesson (under `Russian Math (BYOM)/Grade N/Lessons NN-NN/Grade N_Lesson N_<topic>.pptx`), **use THAT as the source**, not the Russian Peterson PDF. Landscape files carry Peterson's math figures as NATIVE pptx shapes (not raster images), so they can be recreated in the vertical output at any size with zero clipping and zero Russian text leakage.
+
+**Topic-match rule**: landscape file is identified by TOPIC, not by lesson number. Example:
+- Our G3 Regular L1 (per quarterly shift) = Peterson G2 Ч.3 Урок 1 "Multiplication Table for 5" → landscape source = `Grade 2_Lesson 64_Multiplication table for 5.pptx`
+- Our G3 Advanced L1 (per 1-to-1) = Peterson G3 Ч.1 Урок 1 "Sets and Elements" → landscape source = `Grade 3_Lesson 1_Introduction_to_sets.pptx`
+
+**Preserve EVERY math figure (hard constraint, learned the hard way):** when converting landscape → vertical, EVERY native-shape math figure in the source MUST appear in the output. Agents that run this conversion have historically dropped figures silently when the source has many. Before building, enumerate every figure (tables, grids, scheme boxes, number lines, bar models, fill-in-squares, Venn diagrams, etc.) in a numbered list; after building, verify each line item appears somewhere in the output. Decorative mascots (per §8.0) are the ONLY exception — drop those.
+
+**Column-arithmetic alignment (hard constraint):** fill-in-digit column arithmetic blocks (stacked vertical addition/subtraction with ☐ placeholders) MUST render with per-cell positioned shapes, not centered text strings. Each digit/placeholder gets equal column width (e.g., 0.26"), monospace font (Consolas 16pt bold), operator (+/−) in its own column to the LEFT of the digit columns, horizontal bar spans ONLY the digit columns. Reference implementation: `build_hw_opener_then_q8()` in `/tmp/byom_work/build_grade3_lesson1_mult5.py`.
+
+### 8.1c Figure Extraction from Peterson pptx + Workbook (preferred over primitives)
+
+Per §8.0, figures must be Peterson's actual figures. Two sources:
+
+**CW figures**: render each Peterson source pptx slide to PNG at 180+ DPI, vision-crop each problem's figure tightly (exclude mascots, Peterson's prompt text, slide headers). Peterson's math figures are drawn as NATIVE pptx shapes (lines + rectangles + text labels), not embedded picture objects — so the raw PICTURE extraction won't capture them. Must rasterize the slide and crop.
+
+**HW figures**: the Peterson workbook (Раб. тетр.) PDFs hold the HW figures. Look up each HW problem's source workbook page via `workbook_g2_l{N}.yaml`'s `source:` field (e.g., `"Peterson G2 Workbook Part 2, Урок 23, PDF p.35"`), render the page via pymupdf at 200 DPI, vision-crop each problem's figure.
+
+**Crop quality bar:**
+- EXCLUDE: Peterson's problem number circle (`#N`), Peterson's prompt text, Peterson's answer-input boxes (`___ cm²`), lesson header strip, page footer, mascot cartoons.
+- KEEP: the math figure itself + any labels baked into the figure (dimension labels like `5 cm`, part labels like `I способ`, etc.). Russian labels inside a figure can't be scrubbed post-hoc; either accept them or re-crop with a wider mask.
+
+Programmatic primitives (§8.1b) are SECONDARY — used only when Peterson has no figure but the problem clearly benefits from one. Peterson-sourced figures are always preferred.
+
+### 8.1b Programmatic Figures (hybrid: primitives + LLM assigner)
+
+The pptx source material carries almost ONLY decorative clipart; Peterson's real math figures (labeled rectangles, part-whole bar diagrams, area grids, number lines, labeled polygons, angles) live only in the Peterson textbook PDF, which is scanned and not directly extractable. The hybrid pipeline fills this gap:
+
+**Primitives** (in `figure_primitives.py`, dispatch via `draw_figure(kind, params)`):
+- `labeled_rectangle` — `w, h, units`. Rectangle with dimension labels on top + right.
+- `part_whole_bar` — `whole, parts, operation?`. Horizontal bar divided by labeled parts.
+- `area_grid` — `rows, cols, shaded?, unit`. Grid of unit squares for area problems.
+- `number_line` — `from_v, to_v, step, highlighted?`. Horizontal number line with ticks.
+- `labeled_polygon` — `vertices (A,B,C,...), kind`. Regular polygon with vertex letters.
+- `angle` — `kind (acute/right/obtuse), vertex, rays`. Two rays meeting at a vertex.
+
+Each primitive renders inside a 6.00" × 2.00" bounding box inline below the problem prompt (before any raster image stack). Returns the height used so `y_after` advances.
+
+**Assigner** (`assign_figures.py`): dumps a `<lesson>.figures_input.json` manifest of all problems without a figure or image; an LLM agent reads the manifest, picks a primitive + params from the prompt text (or `null` if no figure applies), writes `<lesson>.figures.json`; running `--apply` writes the `figure:` field to the YAML.
+
+**Rejection rules at `--apply` time:**
+- Problems that already have an image → skipped (image wins over figure).
+- **DO-IT prompts rejected**: if a prompt starts with `Draw / Sketch / Construct / Fold / Bend / Build / Make / Design / Cut out` + a shape, the student is supposed to CREATE the figure themselves — pre-drawing it defeats the exercise. `assign_workspace.py` gives these problems a 2.0" scratch grid instead.
+
+**Hydration**: `hydrate_block` copies `figure` from `original_problems` to the page_plan block. Renderer calls `draw_figure(figure_spec)` via dispatcher.
+
+**Compactor weight**: `+2.0 / 2.2` slot per figure (reserves the bounding box height).
+
+`ensure_homework_divider.py` enforces §3 rule 1 at build time. It does THREE things:
+
+1. **Re-segments every problem by section.** Collects every problem block anywhere in the page_plan (both levels), partitions by `section: homework` or number prefix (`HW`, `WB`, `HA-WB`), and rewrites the page_plan as: cover-opener chrome + CW problems (one per page) + homework_divider + HW problems (one per page). The compactor packs each section independently after.
+2. **Appends orphan problems.** Any entry in `original_problems` not referenced by the page_plan gets added (goes to CW or HW by section). Catches late-added workbook problems the authoring pass missed.
+3. **Warns on thin HW.** If a level has fewer than 6 HW problems (the floor from §3 and `feedback_problem_count_target.md` memory), the build logs a WARN line so the author pulls more from the workbook. Not a blocker — the output ships regardless.
+
+This fixes two latent bugs: (a) authoring passes that inlined HW problems among CW problems left ~20 CW leaking into HW section; (b) workbook problems added to `original_problems` after the authoring pass were silently dropped from the deck.
+
+### 8.4b Per-Section Numbering
+
+`renumber_sequential.py` resets the counter to 1 when it crosses the homework_divider. Students see CW problems numbered `1, 2, 3, …` and HW problems ALSO numbered `1, 2, 3, …`. The HOMEWORK banner marks the restart visually.
+
+### 8.8 Page-Level Markers Are Preserved
+
+`detect_broken_figures.py`'s empty-page cleanup must preserve any page whose top-level `type` is `homework_divider` (or any future page-level marker). These are not blocks and have no `blocks[]` — a naive "page has no blocks → drop" sweep silently kills the HOMEWORK banner page. Check the page's top-level `type` BEFORE scanning its blocks.
+
+### 8.12 Dynamic Sub-Row Height (wrap-aware)
+
+Sub-item text can be long enough to wrap to 2+ lines (L1 problem 15 garden-story found overlapping rows). The renderer and the compactor must account for row height:
+- Per-row height estimate: 1 line → `0.42"`, each extra line → `+0.26"`. Line budget = ~62 characters at 11pt in the 4.80"-wide label column.
+- `render_lesson.py::render_problem` tracks per-row `row_heights[]` and advances `sy` by each, instead of a fixed `i * 0.42`.
+- `est_block_height` + `compact_pages.problem_weight` compute the same per-sub total so pagination matches render height exactly. Without this match, the compactor over-packs and the last problem overflows the footer (§8.9a).
+
+### 8.11b Homework Section Visual Marker
+
+Pages in the homework section (after the `homework_divider`) keep the primary-color strip BUT add **45° white diagonal hatching (`/` shape) in the two text-free zones** of the strip:
+
+- **Top zone**: `y = 1.04 .. 3.58` — between the LESSON # block and the rotated vertical title.
+- **Bottom zone**: `y = 8.40 .. 9.56` — between the rotated title and the RMT logo.
+
+Each hatching line is drawn as a `MSO_CONNECTOR.STRAIGHT` from `(strip_x, y + 0.52)` to `(strip_x + 0.52, y)`, with `y` stepped by `0.14"` per line, color `palette["white"]`, weight `0.8pt`. Text (LESSON kicker, lesson #, rotated title, logo, page #) stays fully readable because the hatching stops short of every text zone.
+
+**Rejected alternatives (do not revert):**
+- Horizontal bands across the full strip: overlapped LESSON number and rotated title → unreadable.
+- Full strip color swap (primary → secondary): too strong a visual break; wanted a subtler cue.
+- Dashed vertical line down the inner edge: too thin / looked like hyphens.
+
+`add_page_chrome(..., section="homework")` draws the hatching; the render loop tracks section crossing by watching for `homework_divider` entries in the page_plan.
+
+### 8.11 Mirror-Margin Layout for Book Printing
+
+For double-sided bound books, the colored side strip (and all chrome inside it) lives on the OUTER edge of each page:
+- **Recto pages** (odd page numbers: 1, 3, 5, …): strip on the right (`x = 7.98..8.50`). Rotated vertical text reads bottom→top (rotation 270°).
+- **Verso pages** (even page numbers: 2, 4, 6, …): strip on the left (`x = 0.00..0.52`). Rotated vertical text reads top→bottom (rotation 90°) — natural when the book is open and both strips face outward.
+
+`add_page_chrome` derives `verso = (page_num % 2 == 0)` and places the strip + all contents (LESSON kicker, lesson #, rotated branding, RMT logo, page number) accordingly. The footer line shifts right by one strip-width on verso pages so it doesn't bleed under the strip.
+
+Content body (title, warmup, key definition, problem badges, prompt, sub-item blanks, scratch grids) stays positioned in the same content column (`x = 0.65..7.75`) on both page sides — the 0.13" gap between the verso strip (ends at x=0.52) and the content column (starts at x=0.65) is intentional whitespace.
+
+When the book is open, the two outer strips flank the spread symmetrically; content columns face the binding gutter together.
+
+### 8.9a Safe Content Boundary (bottom edge < 10.34)
+
+Nothing may extend past `y = 10.34 in` — that's the footer hairline. The `"Answer:"` line, scratch grid, decoder strip, and image stacks are easy to push past this when the compactor underestimates their height.
+
+**Compactor budget math:** usable y = 10.34 − 1.00 (PAGE_TOP_Y) = 9.34". At 2.2"/slot that's 4.24 slots. `PAGE_WEIGHT_BUDGET = 4.2` leaves a thin safety margin. Every block type that renders vertical content MUST contribute to `problem_weight()`:
+- Base block + badge + prompt baseline: 0.7
+- Per sub: 0.15
+- Prompt >300 chars: +0.4; >500 chars: +0.4
+- Image: 0.7 for one panel, 1.1 for two, 1.4 for three+
+- Scratch grid: `grid_h / 2.2`
+- Decoder strip: `1.10 / 2.2`
+- Answer line: `0.42 / 2.2`
+- Page title: `0.4` (added in compactor, not in weight)
+
+When adding a new block type: update **both** `problem_weight()` AND `est_block_height()`. Forgetting the compactor update silently overflows the footer.
+
+### 8.9 Safe Content Boundary (right edge < 7.77)
+
+Nothing — text boxes, dashed answer blanks, scratchpad grids, images — may extend past `x = 7.77 in` (the §1 safe content edge). The full-height side strip starts at `x = 7.98 in`; the 0.21" buffer between is intentional whitespace. In the renderer, every `add_*(slide, left, y, width, ...)` call must satisfy `left + width <= PAGE_LEFT + PAGE_WIDTH` (`0.65 + 7.10 = 7.75`). Sub-item dashed blanks in particular are easy to mis-size — their width expression is `PAGE_WIDTH - 5.76`, not `PAGE_WIDTH - 5.21`.
+
+### 8.10 Americanization (deterministic dictionary pass)
+
+`americanize.py` rewrites Russian-origin text to American conventions on every `original_problems[].prompt`, `[].subs[].text`, `[].answer_notes`, and cover fields. Rules:
+
+- **Currency**: `ruble(s)` → `cent(s)`, `kopeck(s)` → `cent(s)`. The numeric amount is preserved — '15 rubles' → '15 cents' keeps the arithmetic identical, which fits 2nd/3rd-grade Peterson amounts (candy, pencils, stickers).
+- **Currency (grade-tiered)**: `dollar(s)` → `cent(s)` for Grades K-5 ONLY. An earlier translation pass mis-converted rubles → dollars (should have been cents); for elementary grades the prices are tiny (5-cent pencils, 50-cent candies) and "5 dollars for a pencil" is absurd. For Grade 6+ the rule is OFF — dollar amounts become realistic at that level.
+- **Names**: Russian given names → American equivalents, preserving initial letter and syllable count where possible. `Tanya → Taylor`, `Marina → Mia`, `Dima → Danny`, `Vova → Victor`, `Natasha → Natalie`, `Masha → Molly`, `Petya → Peter`, `Katya → Katie`, `Olya → Olivia`, `Misha → Michael`, `Sasha → Alex`, `Sonya → Sophie`, `Kolya → Caleb`, `Ivan → Ian`, `Yuri → Jerry`, `Andrei → Andrew`, `Sergei → Sam`, `Pavel → Paul`, `Boris → Brian`, etc. See `americanize.py::NAME_MAP` for the full table; add new names there, not in per-lesson patches.
+- **Spelling**: British → American: `colour → color`, `centre → center`, `metre → meter`, `litre → liter`, `organise → organize`, `realise → realize`, `favourite → favorite`, `neighbour → neighbor`.
+- **Quotes**: `„" »« ‚' ’` → ASCII `"` and `'`.
+- **Thousands separator (grade-tiered — read `grade:` from the YAML)**:
+  - **Grades K–4**: omit the thousands separator entirely (`10 000` / `10000` → `10000`). Avoids the comma overload in sequences and aligns with place-value instruction at that stage.
+  - **Grades 5+**: standard American commas (`10,000`, `1,234,567`). The script collapses space-thousands first, then inserts commas every 3 digits from the right.
+  - **List overload guard (Grades 5+)**: when a run of 3+ comma-separated numbers contains any thousands-comma, the LIST separators auto-switch to `; ` (`1,000, 2,500, 5,000` → `1,000; 2,500; 5,000`). Keeps readability while avoiding comma ambiguity.
+
+**Does NOT:**
+- Convert metric units (cm, m, km, kg, L). American schools teach both; converting breaks Peterson's integer-friendly arithmetic (`15 cm` would become `~6 inches`, destroying the problem).
+- Rewrite cultural references (`New Year`, `dacha`, `Grandfather Frost`, etc.). Those need a vision/LLM pass if we add one; for now, they pass through and get flagged in QA.
+- Convert middot multiplication (`3 · 4`) to the US elementary `×` sign. Peterson introduces variables and algebraic expressions as early as Grade 2, and the middot IS the algebraic convention — keeping it throughout the K–10 series gives BYOM students early exposure to the symbol they'll see in US middle- and high-school algebra. The `×` cross would feel regressive against Peterson's early-algebra pedagogy.
+
+**Does additionally convert (grade-independent)**:
+- **Area/volume superscripts**: `m2` / `cm2` / `dm2` / `km2` / `mm2` → `m²` / `cm²` / `dm²` / `km²` / `mm²` (and `m3` → `m³` etc.). Peterson's pptx often stored squared/cubed units as plain `m2` because the source didn't carry Unicode superscripts. Regex: `(?<![a-zA-Zа-я])((?:c|d|k|m)?m)([23])(?![\w.])` — requires no letter immediately before (so word-internal `rm2` is skipped) and no letter/digit/period right after (so `m2.5` is skipped).
+- **Division colon → obelus**: Peterson writes `21 : 3` for division; American students read `:` as ratio. Converted to `21 ÷ 3`. The regex requires spaces around the colon (so `09:30` times and `I: 21` labels are untouched). Six guards skip conversion when `:` is actually a ratio or similar:
+  1. Ratio keywords: `ratio / proportion / scale / mixture / mix / recipe / odds / score / dilute / parts by/of / per N / in the ratio / map scale / aspect ratio`.
+  2. "X to Y is N:M" idiom ("boys to girls is 3 : 7").
+  3. Time context: `at / by / before / after / around / until / from / since` followed by HH:MM.
+  4. Leading-zero first number (`08:45` almost always a time).
+  5. Variable ratios: `a : b`, `x : y`, `A : B : C`.
+  6. Proportion chains: `3 : 5 = 6 : 10`.
+
+Case is preserved automatically via `_match_case` — `TANYA`, `Tanya`, and `tanya` all map correctly.

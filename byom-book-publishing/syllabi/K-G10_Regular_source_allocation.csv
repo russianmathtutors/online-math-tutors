@@ -1,0 +1,12 @@
+Our Grade,Peterson Source,Peterson Units,Peterson Hours,Our Target (hrs),Surplus (hrs),Surplus → Extra HW
+K,Peterson K Q1-Q4 (full year),96 Занятия,96,72,24,24 hrs Extra HW within Our K
+G1,Peterson G1 Q1-Q4 (full year),115 Уроки,115,72,43,24 hrs Our G1 + 19 hrs → Our G2 HW bank
+G2,Peterson G2 Q1+Q2+Q3,~87 Уроки,87,72,15,15 hrs Extra HW within Our G2 + 19 hrs inherited from G1 bank
+G3,Peterson G2 Q4 + G3 Q1+Q2,~81 Уроки,81,72,9,9 hrs Extra HW — DELIVERED
+G4,Peterson G3 Q3+Q4 + G4 Q1,~86 Уроки,86,72,14,14 hrs Extra HW
+G5,Peterson G4 Q2+Q3+Q4,~102 Уроки,102,72,30,30 hrs Extra HW
+G6,Peterson G5 Q1+Q2+Q3,~127 Уроки,127.5,72,55.5,55 hrs Extra HW — Peterson G5 dense
+G7,Peterson G5 Q4 + G6 Q1+Q2,~115 hrs,115.0,72,43,43 hrs Extra HW
+G8,Peterson G6 Q3+Q4 + G7 Q1,~98 hrs,98.0,72,26,26 hrs Extra HW
+G9,Peterson G7 Q2+Q3+Q4,~76 hrs,76.5,72,4.5,4.5 hrs Extra HW — tight fit
+G10,Peterson G8 Q1+Q2+Q3,~78 hrs,78.0,72,6,6 hrs Extra HW + Peterson G8 Q4 unused tail
