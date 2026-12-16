@@ -67,7 +67,7 @@ def _is_decorative_character(shape):
     """True if this PICTURE shape matches a known character-library mascot
     (within Hamming distance _PHASH_THRESHOLD). Returns False for any shape
     we can't image-hash (groups, tables, broken blobs)."""
-    if shape.shape_type != MSO_SHAPE_TYPE.PICTURE:
+    if _safe_shape_type(shape) != MSO_SHAPE_TYPE.PICTURE:
         return False
     index = _load_phash_index()
     if not index:
@@ -111,12 +111,22 @@ def _strip_text_runs(shape):
                     run.text = ''
     except Exception:
         pass
-    if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
-        try:
+    try:
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
             for s in shape.shapes:
                 _strip_text_runs(s)
-        except Exception:
-            pass
+    except Exception:
+        pass
+
+
+def _safe_shape_type(shape):
+    """Return shape.shape_type or None if python-pptx can't recognize it.
+    Some Peterson landscape pptx files contain SmartArt / ActiveX / newer
+    shape types that raise NotImplementedError on access."""
+    try:
+        return shape.shape_type
+    except Exception:
+        return None
 
 
 def _has_cyrillic(shape):
@@ -126,7 +136,7 @@ def _has_cyrillic(shape):
                 return True
     except Exception:
         pass
-    if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+    if _safe_shape_type(shape) == MSO_SHAPE_TYPE.GROUP:
         try:
             return any(_has_cyrillic(s) for s in shape.shapes)
         except Exception:
@@ -196,8 +206,8 @@ def _figures_for_prompt(slide, prompt):
     """
     picks = []
     for j, shape in enumerate(slide.shapes):
-        t = shape.shape_type
-        if t not in (MSO_SHAPE_TYPE.GROUP, MSO_SHAPE_TYPE.PICTURE, MSO_SHAPE_TYPE.TABLE):
+        t = _safe_shape_type(shape)
+        if t is None or t not in (MSO_SHAPE_TYPE.GROUP, MSO_SHAPE_TYPE.PICTURE, MSO_SHAPE_TYPE.TABLE):
             continue
         if _has_cyrillic(shape):
             continue
@@ -300,8 +310,9 @@ def _is_text_only_shape(shape):
     These are prompt/header/decoration boxes — removing them prevents empty
     outline rectangles from appearing in the rendered figure crop.
     """
-    if shape.shape_type in (MSO_SHAPE_TYPE.PICTURE, MSO_SHAPE_TYPE.GROUP,
-                            MSO_SHAPE_TYPE.TABLE):
+    if _safe_shape_type(shape) in (MSO_SHAPE_TYPE.PICTURE,
+                                   MSO_SHAPE_TYPE.GROUP,
+                                   MSO_SHAPE_TYPE.TABLE):
         return False
     try:
         if hasattr(shape, 'has_text_frame') and shape.has_text_frame:
@@ -338,7 +349,7 @@ def _clean_text_render(pptx_path, scratch_dir, keep_shape_ordinals=None):
                 continue
             # Delete tiny decorative PICTUREs (sun/cloud icons, mascots) —
             # same threshold as _figures_for_prompt skips them.
-            if shape.shape_type == MSO_SHAPE_TYPE.PICTURE and \
+            if _safe_shape_type(shape) == MSO_SHAPE_TYPE.PICTURE and \
                shape.width < 0.5 * EMU_PER_INCH and shape.height < 0.5 * EMU_PER_INCH:
                 to_delete.append(shape)
                 continue
@@ -445,12 +456,16 @@ def _extract_worked_examples(pres, title):
         # (diagrams, pictures, tables). A slide that's purely a drawing is
         # still a teaching slide.
         has_text = bool(texts)
-        has_visuals = any(
-            sh.shape_type in (MSO_SHAPE_TYPE.GROUP, MSO_SHAPE_TYPE.PICTURE,
-                              MSO_SHAPE_TYPE.TABLE)
-            and sh.width >= 2 * EMU_PER_INCH and sh.height >= 2 * EMU_PER_INCH
-            for sh in slide.shapes
-        )
+        def _is_substantive_visual(sh):
+            try:
+                st = sh.shape_type
+            except (NotImplementedError, Exception):
+                return False
+            return (st in (MSO_SHAPE_TYPE.GROUP, MSO_SHAPE_TYPE.PICTURE,
+                           MSO_SHAPE_TYPE.TABLE)
+                    and sh.width >= 2 * EMU_PER_INCH
+                    and sh.height >= 2 * EMU_PER_INCH)
+        has_visuals = any(_is_substantive_visual(sh) for sh in slide.shapes)
         if not (has_text or has_visuals):
             continue
         body = max(texts, key=len) if texts else ''
