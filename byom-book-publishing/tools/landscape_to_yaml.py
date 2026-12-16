@@ -248,12 +248,12 @@ def _figures_for_prompt(slide, prompt):
             owning_y = min(all_prompt_ys) if all_prompt_ys else my_y
         if owning_y == my_y:
             picks.append((j, shape))
-    # When both GROUPs/TABLEs and standalone PICTUREs are present, drop the
-    # standalone pictures (usually decorative mascots). Keep GROUP + TABLE
-    # together — they're the composite figure (table grid + pattern overlay).
-    non_pics = [p for p in picks if p[1].shape_type != MSO_SHAPE_TYPE.PICTURE]
-    if non_pics and len(non_pics) < len(picks):
-        picks = non_pics
+    # Previously we dropped PICTUREs when GROUPs/TABLEs were present,
+    # assuming the PICTUREs were decorative mascots. This failed in cases
+    # like Peterson K/G1 "Look at the table" where the table IS a PICTURE
+    # and the GROUP is a decorative sticky-note. The character-library
+    # pHash filter (_is_decorative_character) already removes known
+    # mascots, so we now keep everything that passed the other filters.
     return picks
 
 
@@ -463,6 +463,57 @@ def _is_template_chrome(text, title):
     return False
 
 
+def _detect_bg_color(img):
+    """Sample interior pixels (not corners, which may hit template borders)
+    and return the most common color — the actual page background."""
+    import numpy as _np
+    from collections import Counter
+    W, H = img.size
+    # Sample a grid of points in the central 80% of the image.
+    samples = []
+    for fx in (0.2, 0.4, 0.5, 0.6, 0.8):
+        for fy in (0.05, 0.2, 0.5, 0.8, 0.95):
+            try:
+                samples.append(img.getpixel((int(fx * W), int(fy * H)))[:3])
+            except Exception:
+                pass
+    if not samples:
+        return (255, 255, 255)
+    return Counter(samples).most_common(1)[0][0]
+
+
+def _shape_content_density(slide_png_path, shape, slide_w_emu, slide_h_emu):
+    """Return a "content richness" score: the count of distinct 32-step
+    color buckets in the shape's bbox region.
+
+    Rationale: real problem figures (tables of objects, diagrams,
+    patterns) use many distinct colors → high bucket count (50+).
+    Peterson's decorative placeholders — empty writing-area rectangles
+    (just white interior + one border color), sticky-note outlines
+    (one uniform gray), etc. — use 1–3 distinct colors → low count.
+    """
+    import numpy as _np
+    try:
+        img = Image.open(slide_png_path).convert('RGBA')
+    except Exception:
+        return 1000.0
+    W, H = img.size
+    x0 = max(0, int((shape.left / slide_w_emu) * W))
+    y0 = max(0, int((shape.top / slide_h_emu) * H))
+    x1 = min(W, int(((shape.left + shape.width) / slide_w_emu) * W))
+    y1 = min(H, int(((shape.top + shape.height) / slide_h_emu) * H))
+    if x1 <= x0 or y1 <= y0:
+        return 1000.0
+    crop = _np.asarray(img.crop((x0, y0, x1, y1)))[..., :3]
+    # Downsample for speed (large images → many pixels), then bucket
+    stride = max(1, min(crop.shape[0] // 150, crop.shape[1] // 150))
+    sampled = crop[::stride, ::stride] // 32 * 32
+    # Count unique color buckets
+    flat = sampled.reshape(-1, 3)
+    unique_colors = _np.unique(flat, axis=0)
+    return float(len(unique_colors))
+
+
 def _render_teaching_slides(pptx_path, scratch_dir, slide_indices):
     """Render the given source-slide indices as clean PNGs (template chrome
     stripped, Russian text removed if any). Returns {slide_idx: png_path}."""
@@ -593,14 +644,15 @@ def extract(pptx_path, out_yaml_path, *, grade, lesson, title,
         for p in prompts:
             figs = _figures_for_prompt(slide, p)
             if not figs:
-                per_problem_picks.append((i, p, [], None, notes))
+                per_problem_picks.append((i, p, [], None, notes, []))
                 continue
             indices = {j for j, _ in figs}
             xs0 = min(s.left for _, s in figs)
             ys0 = min(s.top for _, s in figs)
             xs1 = max(s.left + s.width for _, s in figs)
             ys1 = max(s.top + s.height for _, s in figs)
-            per_problem_picks.append((i, p, indices, (xs0, ys0, xs1, ys1), notes))
+            # Also remember the actual shape objects for a density pass later.
+            per_problem_picks.append((i, p, indices, (xs0, ys0, xs1, ys1), notes, figs))
 
     # Pass 2: for each problem that has picks, render a clean copy of ONLY
     # that problem's figure shapes (strip text; delete every other shape),
@@ -609,7 +661,8 @@ def extract(pptx_path, out_yaml_path, *, grade, lesson, title,
     # the union bbox) show up in the asset.
     print(f'Rendering per-problem clean slides + extracting assets...')
     problems = []
-    for slide_i, p, keep_idx, bbox, notes in per_problem_picks:
+    DENSITY_THRESHOLD = 20.0  # distinct 32-step color buckets; <20 = placeholder
+    for slide_i, p, keep_idx, bbox, notes, figs in per_problem_picks:
         asset_paths = []
         if keep_idx and bbox:
             problem_scratch = scratch_dir / f'_pp_s{slide_i+1:02d}_n{p["num"]:02d}'
@@ -617,6 +670,30 @@ def extract(pptx_path, out_yaml_path, *, grade, lesson, title,
             keep_map = {slide_i: set(keep_idx)}
             pp_pngs = _clean_text_render(pptx_path, problem_scratch,
                                          keep_shape_ordinals=keep_map)
+            if slide_i < len(pp_pngs):
+                # Density filter: measure each pick's bbox region in the
+                # rendered slide. Peterson decorative writing-area GROUPs
+                # (sticky-note outlines, green rounded rectangles for
+                # student answers) render as mostly-empty crops. Drop them
+                # and re-render so the union bbox tightens around real
+                # content only.
+                dense_figs = [(j, sh) for j, sh in figs
+                              if _shape_content_density(pp_pngs[slide_i], sh, sW, sH)
+                              >= DENSITY_THRESHOLD]
+                if dense_figs and len(dense_figs) < len(figs):
+                    keep_idx = {j for j, _ in dense_figs}
+                    xs0 = min(s.left for _, s in dense_figs)
+                    ys0 = min(s.top for _, s in dense_figs)
+                    xs1 = max(s.left + s.width for _, s in dense_figs)
+                    ys1 = max(s.top + s.height for _, s in dense_figs)
+                    bbox = (xs0, ys0, xs1, ys1)
+                    # Re-render with filtered picks
+                    import shutil as _shutil
+                    _shutil.rmtree(problem_scratch, ignore_errors=True)
+                    problem_scratch.mkdir(parents=True, exist_ok=True)
+                    keep_map = {slide_i: set(keep_idx)}
+                    pp_pngs = _clean_text_render(pptx_path, problem_scratch,
+                                                 keep_shape_ordinals=keep_map)
             if slide_i < len(pp_pngs):
                 xs0, ys0, xs1, ys1 = bbox
                 class _UnionShape:
