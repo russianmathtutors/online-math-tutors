@@ -179,12 +179,10 @@ def block_weight(block, problems_by_number, level=None):
 def compact_level_plan(level_plan, problems_by_number, level=None):
     """Repack a single level's page_plan. `level` is 'regular' or 'advanced'."""
     new_plan = []
-    # Phase 1: first page as-is (cover/warmup/key_def page)
-    if level_plan:
-        new_plan.append(level_plan[0])
-        remaining = level_plan[1:]
-    else:
-        return level_plan
+    # All content pages enter the packer. We no longer preserve "page 1" as
+    # a fixed slot — that was leaving ~2 slots of free space on teaching-
+    # slide / worked-example pages even when the next problem would fit.
+    remaining = list(level_plan) if level_plan else []
 
     # Phase 2: collect content pages up to the homework_divider
     cw_content_pages = []
@@ -239,45 +237,39 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
             while cur_weight < PAGE_WEIGHT_BUDGET - 0.4:
                 slack = PAGE_WEIGHT_BUDGET - cur_weight
                 best_j = -1
-                best_w = -1.0
-                # First pass: find any block that fits as-is.
+                shrink_h = None
+                # STRICT reading-order fit: look at the next un-placed block
+                # ONLY. If it fits (optionally after image shrink), pack it.
+                # If it doesn't, break — do NOT scan forward for smaller
+                # blocks, which would scramble problem order.
+                next_j = None
                 for j in range(i + 1, n):
-                    if live[j][3]:
-                        continue
-                    wj = live[j][2]
-                    if wj <= slack and wj > best_w:
-                        best_w = wj; best_j = j
-                shrink_h = None  # set if we accept a block by shrinking its image
-                if best_j < 0:
-                    # Second pass: no block fits as-is. Try shrink-to-fit.
-                    # If the smallest-remaining block has an image and would
-                    # fit after shrinking the image down (but not below 1.0"),
-                    # accept it with a `max_image_height` override.
-                    for j in range(i + 1, n):
-                        if live[j][3]:
-                            continue
-                        wj = live[j][2]
-                        overflow = wj - slack  # slots we're over budget
-                        pb_cand = live[j][1]
+                    if not live[j][3]:
+                        next_j = j
+                        break
+                if next_j is not None:
+                    wj = live[next_j][2]
+                    if wj <= slack:
+                        best_j = next_j
+                    else:
+                        # Try shrink-to-fit on this one block only.
+                        pb_cand = live[next_j][1]
                         p_cand = problems_by_number.get(pb_cand.get("from"), {})
                         asset = p_cand.get("asset")
-                        if not asset:
-                            continue
-                        asset_h = _measure_asset_height(asset) or 0
-                        if asset_h <= 0:
-                            continue
-                        # Shrink by up to 50% of asset height, never below
-                        # 1.2" min visible size. 50% keeps a still-readable
-                        # image while reclaiming meaningful page slots.
-                        max_reduction_in = min(asset_h * 0.50, asset_h - 1.2)
-                        max_reduction_slots = max_reduction_in / 2.2
-                        if overflow <= max_reduction_slots and overflow > 0:
-                            new_h = asset_h - overflow * 2.2
-                            if new_h >= 1.0:
-                                best_j = j
-                                best_w = slack  # fits exactly after shrink
-                                shrink_h = round(new_h, 2)
-                                break
+                        if asset:
+                            asset_h = _measure_asset_height(asset) or 0
+                            if asset_h > 0:
+                                overflow = wj - slack
+                                # Shrink by up to 50% of asset height, never
+                                # below 1.2" min visible size.
+                                max_reduction_in = min(asset_h * 0.50,
+                                                       asset_h - 1.2)
+                                max_reduction_slots = max_reduction_in / 2.2
+                                if 0 < overflow <= max_reduction_slots:
+                                    new_h = asset_h - overflow * 2.2
+                                    if new_h >= 1.0:
+                                        best_j = next_j
+                                        shrink_h = round(new_h, 2)
                 if best_j < 0:
                     break
                 title_j, pb_j, w_j, _ = live[best_j]
@@ -289,11 +281,12 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
                     cur_weight += TITLE_WEIGHT
                 # When shrink-to-fit was applied, tag the block with the
                 # image-height cap. The renderer honors this via
-                # `_max_image_height` on the hydrated block.
+                # `max_image_height` on the hydrated block.
                 if shrink_h is not None:
                     pb_j = dict(pb_j)
                     pb_j["max_image_height"] = shrink_h
-                    w_j = best_w
+                    # Recompute weight with the shrunk image
+                    w_j = slack
                 cur_page_blocks.append({"type": "hline"})
                 cur_page_blocks.append(pb_j)
                 cur_weight += w_j
