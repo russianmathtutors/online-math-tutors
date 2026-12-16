@@ -191,6 +191,10 @@ def _parse_prompts(slide, slide_w_emu):
         for j, p in enumerate(row):
             p['y_end'] = y_end
             p['x_end'] = row[j+1]['x0'] if j+1 < len(row) else slide_w_emu
+    # Give every prompt a back-reference to the full prompt list on this
+    # slide so `_figures_for_prompt` can compute nearest-prompt assignment.
+    for p in prompts:
+        p['_all_prompts'] = prompts
     return prompts
 
 
@@ -205,6 +209,14 @@ def _figures_for_prompt(slide, prompt):
     the caller can compute a union bounding box.
     """
     picks = []
+    # Build the list of ALL prompts' y0 positions so we can run a
+    # "nearest prompt" assignment: a shape belongs to the prompt whose
+    # text is closest VERTICALLY to the shape's center. Peterson slides
+    # sometimes place the figure ABOVE the prompt text (not just below),
+    # so the strict "shape.top >= prompt.y0" rule used to orphan those
+    # figures. Nearest-prompt handles both layouts.
+    all_prompt_ys = sorted(set(p.get('y0') for p in prompt.get('_all_prompts', [prompt]) if p.get('y0') is not None))
+    my_y = prompt['y0']
     for j, shape in enumerate(slide.shapes):
         t = _safe_shape_type(shape)
         if t is None or t not in (MSO_SHAPE_TYPE.GROUP, MSO_SHAPE_TYPE.PICTURE, MSO_SHAPE_TYPE.TABLE):
@@ -221,13 +233,20 @@ def _figures_for_prompt(slide, prompt):
         if _is_decorative_character(shape):
             continue
         cx = shape.left + shape.width // 2
-        # Use the figure's TOP (not center) for the lower bound. A decorative
-        # sun/cloud whose center drifts into the prompt's y-range by a few
-        # pixels was being wrongly picked; requiring top >= prompt_y0 keeps
-        # them out while still admitting all real figures (which always sit
-        # fully below the prompt text).
-        if shape.top >= prompt['y0'] and shape.top < prompt['y_end'] \
-                and prompt['x0'] <= cx < prompt['x_end']:
+        if not (prompt['x0'] <= cx < prompt['x_end']):
+            continue
+        # Reading-order assignment: each figure belongs to the MOST RECENT
+        # prompt ABOVE it (largest prompt.y0 that is <= shape.y_center).
+        # If the figure is above ALL prompts, it belongs to the FIRST
+        # prompt — this covers Peterson layouts that put the Q1 figure at
+        # the top of the slide, above the Q1 prompt text.
+        sh_cy = shape.top + shape.height // 2
+        prompts_above = [py for py in all_prompt_ys if py <= sh_cy]
+        if prompts_above:
+            owning_y = max(prompts_above)
+        else:
+            owning_y = min(all_prompt_ys) if all_prompt_ys else my_y
+        if owning_y == my_y:
             picks.append((j, shape))
     # When both GROUPs/TABLEs and standalone PICTUREs are present, drop the
     # standalone pictures (usually decorative mascots). Keep GROUP + TABLE

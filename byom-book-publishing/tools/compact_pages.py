@@ -71,7 +71,10 @@ def problem_weight(prob_entry, problems_by_number, level=None):
     if asset:
         n_imgs += len(asset) if isinstance(asset, list) else 1
     n = len(subs)
-    w = 0.7
+    # Base weight: prompt + badge + top margin. Measured ~0.90" in practice
+    # (badge 0.36" + text ~0.26" per line + bottom pad). 0.90 / 2.2 ≈ 0.41.
+    # Was 0.7 historically which over-reserved space and forced extra pages.
+    w = 0.42
     # Dynamic per-sub weight: long sub text wraps to 2+ lines → extra rows.
     # ~62 chars per line at font 11pt, column width 4.80".
     # List-style subs (must match the renderer's _LIST_RX) carry an extra
@@ -237,12 +240,44 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
                 slack = PAGE_WEIGHT_BUDGET - cur_weight
                 best_j = -1
                 best_w = -1.0
+                # First pass: find any block that fits as-is.
                 for j in range(i + 1, n):
                     if live[j][3]:
                         continue
                     wj = live[j][2]
                     if wj <= slack and wj > best_w:
                         best_w = wj; best_j = j
+                shrink_h = None  # set if we accept a block by shrinking its image
+                if best_j < 0:
+                    # Second pass: no block fits as-is. Try shrink-to-fit.
+                    # If the smallest-remaining block has an image and would
+                    # fit after shrinking the image down (but not below 1.0"),
+                    # accept it with a `max_image_height` override.
+                    for j in range(i + 1, n):
+                        if live[j][3]:
+                            continue
+                        wj = live[j][2]
+                        overflow = wj - slack  # slots we're over budget
+                        pb_cand = live[j][1]
+                        p_cand = problems_by_number.get(pb_cand.get("from"), {})
+                        asset = p_cand.get("asset")
+                        if not asset:
+                            continue
+                        asset_h = _measure_asset_height(asset) or 0
+                        if asset_h <= 0:
+                            continue
+                        # Shrink by up to 50% of asset height, never below
+                        # 1.2" min visible size. 50% keeps a still-readable
+                        # image while reclaiming meaningful page slots.
+                        max_reduction_in = min(asset_h * 0.50, asset_h - 1.2)
+                        max_reduction_slots = max_reduction_in / 2.2
+                        if overflow <= max_reduction_slots and overflow > 0:
+                            new_h = asset_h - overflow * 2.2
+                            if new_h >= 1.0:
+                                best_j = j
+                                best_w = slack  # fits exactly after shrink
+                                shrink_h = round(new_h, 2)
+                                break
                 if best_j < 0:
                     break
                 title_j, pb_j, w_j, _ = live[best_j]
@@ -252,6 +287,13 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
                 if title_j and not cur_page_title:
                     cur_page_title = title_j
                     cur_weight += TITLE_WEIGHT
+                # When shrink-to-fit was applied, tag the block with the
+                # image-height cap. The renderer honors this via
+                # `_max_image_height` on the hydrated block.
+                if shrink_h is not None:
+                    pb_j = dict(pb_j)
+                    pb_j["max_image_height"] = shrink_h
+                    w_j = best_w
                 cur_page_blocks.append({"type": "hline"})
                 cur_page_blocks.append(pb_j)
                 cur_weight += w_j

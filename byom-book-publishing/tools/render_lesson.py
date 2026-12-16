@@ -436,6 +436,11 @@ def render_problem(slide, palette, y, block):
         # without clipping). For multi-image rows, shrink proportionally.
         n_imgs = len(inline_image_files)
         INLINE_MAX_H = 3.50 if n_imgs == 1 else (2.00 if n_imgs == 2 else 1.60)
+        # Compactor may request a tighter height cap when it squeezed this
+        # problem onto a page via shrink-to-fit. Honor that override.
+        override_max_h = block.get("max_image_height")
+        if override_max_h:
+            INLINE_MAX_H = min(INLINE_MAX_H, float(override_max_h))
         emu_per_inch = 914400
         for inline_image_file in inline_image_files:
             try:
