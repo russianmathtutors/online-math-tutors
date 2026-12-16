@@ -257,28 +257,84 @@ def _figures_for_prompt(slide, prompt):
     return picks
 
 
+def _trim_solid_border(arr, side, max_thickness_frac=0.08, color_var_tol=12):
+    """Return the number of pixels to trim from `side` ('top'/'bottom'/'left'/'right')
+    if that side is a thin uniform-color stripe (characteristic of a Peterson
+    slide-master border or divider line that leaked into the crop). Returns 0
+    when the edge is content, not a border."""
+    import numpy as _np
+    H, W = arr.shape[:2]
+    max_t = int((H if side in ('top', 'bottom') else W) * max_thickness_frac)
+    if max_t < 2:
+        return 0
+    if side == 'top':
+        strip = arr[:max_t, :, :3]
+    elif side == 'bottom':
+        strip = arr[-max_t:, :, :3]
+    elif side == 'left':
+        strip = arr[:, :max_t, :3]
+    else:  # right
+        strip = arr[:, -max_t:, :3]
+    # A border row/col is uniform across its long axis AND distinctly colored.
+    axis = 1 if side in ('top', 'bottom') else 0
+    row_var = strip.astype(_np.int16).std(axis=axis).sum(axis=-1)  # per thin-axis row
+    # Rows with low variance ARE uniform (possibly border). But we also need
+    # them to differ from the page background (top-left corner).
+    bg = arr[0, 0, :3].astype(_np.int16)
+    mean_rows = strip.astype(_np.int16).mean(axis=axis)  # [T, 3]
+    bg_dist = _np.abs(mean_rows - bg).sum(axis=-1)
+    is_border_row = (row_var < color_var_tol) & (bg_dist > 20)
+    # Count contiguous border rows from the outer edge
+    if side in ('top', 'left'):
+        seq = is_border_row
+    else:
+        seq = is_border_row[::-1]
+    trim = 0
+    for v in seq:
+        if v:
+            trim += 1
+        else:
+            break
+    return trim
+
+
 def _autocrop_to_content(img, bg_tol=12, pad_px=8):
     """Tighten crop to visible (non-background) pixels.
 
-    Removes empty margins caused by stripped text boxes, thin outline rectangles,
-    or small decorative stray shapes included in the shape's bounding box.
+    Two-pass:
+    1. Trim solid-color borders (Peterson slide-master frames and divider
+       lines that leaked into the crop).
+    2. Trim surrounding whitespace to the actual visible content.
 
     `bg_tol` — any pixel within this L1 distance of the top-left corner's color
     is treated as background. `pad_px` — small padding kept around content.
     """
-    rgba = img.convert('RGBA')
-    bg = rgba.getpixel((0, 0))[:3]
-    # Build a mask of "content" pixels (sufficiently different from bg AND opaque)
-    px = rgba.load()
-    W, H = rgba.size
-    # Row/col occupancy via per-axis min bbox
     import numpy as _np
+    rgba = img.convert('RGBA')
     arr = _np.asarray(rgba)
+
+    # Pass 1: trim solid-color borders on each side.
+    H, W = arr.shape[:2]
+    top_t = _trim_solid_border(arr, 'top')
+    bot_t = _trim_solid_border(arr, 'bottom')
+    left_t = _trim_solid_border(arr, 'left')
+    right_t = _trim_solid_border(arr, 'right')
+    if top_t or bot_t or left_t or right_t:
+        y0 = top_t
+        y1 = H - bot_t
+        x0 = left_t
+        x1 = W - right_t
+        if y1 > y0 and x1 > x0:
+            arr = arr[y0:y1, x0:x1]
+            rgba = Image.fromarray(arr)
+            H, W = arr.shape[:2]
+
+    # Pass 2: trim whitespace to actual content.
+    bg = arr[0, 0, :3]
     rgb = arr[..., :3].astype(_np.int16)
     alpha = arr[..., 3]
     diff = (abs(rgb[..., 0] - bg[0]) + abs(rgb[..., 1] - bg[1]) + abs(rgb[..., 2] - bg[2]))
     content = (diff > bg_tol) & (alpha > 20)
-    # Ignore very sparse rows/cols (stray 1-2px anti-alias) by requiring minimum pixel count.
     row_counts = content.sum(axis=1)
     col_counts = content.sum(axis=0)
     row_thresh = max(3, int(W * 0.004))
@@ -286,7 +342,7 @@ def _autocrop_to_content(img, bg_tol=12, pad_px=8):
     rows = _np.where(row_counts > row_thresh)[0]
     cols = _np.where(col_counts > col_thresh)[0]
     if len(rows) == 0 or len(cols) == 0:
-        return img
+        return rgba
     y0, y1 = int(rows[0]), int(rows[-1]) + 1
     x0, x1 = int(cols[0]), int(cols[-1]) + 1
     y0 = max(0, y0 - pad_px); x0 = max(0, x0 - pad_px)
