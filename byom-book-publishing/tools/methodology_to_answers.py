@@ -38,16 +38,61 @@ from pathlib import Path
 
 
 def _pdf_text(pdf_path):
+    """Extract text from a Peterson PDF, with char-level cp1251-misdecoded
+    byte recovery (some older PDFs like the G1 ГДЗ store Cyrillic as cp1251
+    bytes that pdftotext surfaces as Latin-1 codepoints 0x80–0xFF).
+
+    If a sibling `<pdf-stem>_ocr.txt` exists next to the PDF, it is used
+    instead (prepared via tools/ocr_methodology.py for scanned PDFs)."""
+    p = Path(pdf_path)
+    sidecar = p.with_suffix('').with_name(p.stem + '_ocr.txt')
+    if sidecar.exists():
+        return sidecar.read_text(encoding='utf-8')
     r = subprocess.run(['pdftotext', '-layout', str(pdf_path), '-'],
                        check=True, capture_output=True, text=True)
-    return r.stdout
+    s = r.stdout
+    # Heuristic: if more than a few % of chars are in 0x80–0xFF, rebuild.
+    hi_count = sum(1 for c in s if 0x80 <= ord(c) <= 0xFF)
+    if hi_count > 200:
+        out = []
+        for c in s:
+            o = ord(c)
+            if 0x80 <= o <= 0xFF:
+                try:
+                    out.append(bytes([o]).decode('cp1251'))
+                except Exception:
+                    out.append(c)
+            else:
+                out.append(c)
+        s = ''.join(out)
+    return s
 
 
-def _slice_urok(txt, lesson_n):
-    heads = [(m.start(), int(m.group(1)), m.group())
-             for m in re.finditer(r'Урок\s+(\d+)', txt)]
-    # First occurrence of the requested Урок N as a section head
-    for i, (s, n, _) in enumerate(heads):
+# Per-source section marker. Default: `Урок N` (G2-G7 Peterson methodology).
+# K Igralochka uses `Занятие N` instead. Override via CLI.
+DEFAULT_SECTION_RE = r'Урок\s+(\d+)'
+
+
+def _slice_urok(txt, lesson_n, section_re=DEFAULT_SECTION_RE):
+    """Return the text of the lesson_n'th section.
+
+    If `section_re` contains a capturing group of digits, the digit value
+    identifies the section. If it has no group (e.g. "ТЕМА:"), sections are
+    numbered 1, 2, 3, ... in order of occurrence. This lets scanned sources
+    where section numbers are lost to OCR still be addressed by sequence."""
+    matches = list(re.finditer(section_re, txt, re.MULTILINE))
+    has_group = bool(re.compile(section_re).groups)
+    heads = []
+    for seq, m in enumerate(matches, 1):
+        if has_group:
+            try:
+                n = int(m.group(1))
+            except Exception:
+                continue
+        else:
+            n = seq
+        heads.append((m.start(), n))
+    for i, (s, n) in enumerate(heads):
         if n == lesson_n:
             e = heads[i + 1][0] if i + 1 < len(heads) else len(txt)
             return txt[s:e]
@@ -94,11 +139,11 @@ def _urok_title(section_txt):
     return ''
 
 
-def extract(pdf_path, lesson_n):
+def extract(pdf_path, lesson_n, section_re=DEFAULT_SECTION_RE):
     txt = _pdf_text(pdf_path)
-    section = _slice_urok(txt, lesson_n)
+    section = _slice_urok(txt, lesson_n, section_re)
     if section is None:
-        raise SystemExit(f'Урок {lesson_n} not found in {pdf_path}')
+        raise SystemExit(f'Section {lesson_n} not found in {pdf_path}')
     return {
         'lesson': lesson_n,
         'urok_title': _urok_title(section),
@@ -106,17 +151,25 @@ def extract(pdf_path, lesson_n):
     }
 
 
-def list_lessons(pdf_path):
+def list_lessons(pdf_path, section_re=DEFAULT_SECTION_RE):
     txt = _pdf_text(pdf_path)
-    heads = [(int(m.group(1)), m.start())
-             for m in re.finditer(r'Урок\s+(\d+)', txt)]
+    has_group = bool(re.compile(section_re).groups)
+    heads = []
+    for seq, m in enumerate(re.finditer(section_re, txt, re.MULTILINE), 1):
+        if has_group:
+            try:
+                n = int(m.group(1))
+            except Exception:
+                continue
+        else:
+            n = seq
+        heads.append((n, m.start()))
     seen = set()
     rows = []
     for n, s in heads:
         if n in seen:
             continue
         seen.add(n)
-        # Grab title chars after marker
         line = txt[s:s + 120].split('\n', 1)[0]
         title = re.sub(r'Урок\s+\d+\s*', '', line).strip()
         rows.append((n, title))
@@ -129,13 +182,16 @@ if __name__ == '__main__':
     ap.add_argument('pdf')
     ap.add_argument('--lesson', type=int)
     ap.add_argument('--list-lessons', action='store_true')
+    ap.add_argument('--section-regex', default=DEFAULT_SECTION_RE,
+                    help='Regex matching section heads (default: "Урок N"). '
+                         'K Igralochka uses "Занятие N".')
     args = ap.parse_args()
     if args.list_lessons:
-        for n, t in list_lessons(args.pdf):
-            print(f'Урок {n}: {t}')
+        for n, t in list_lessons(args.pdf, args.section_regex):
+            print(f'{n}: {t}')
         sys.exit(0)
     if args.lesson is None:
         sys.exit('--lesson is required (or use --list-lessons)')
-    data = extract(args.pdf, args.lesson)
+    data = extract(args.pdf, args.lesson, args.section_regex)
     json.dump(data, sys.stdout, ensure_ascii=False, indent=2)
     print()

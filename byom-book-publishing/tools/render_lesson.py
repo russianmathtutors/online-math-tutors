@@ -647,6 +647,8 @@ def render_page(pres, palette, level_name, grade, lesson_num, lesson_title,
                 page_num, page_spec, section="classwork"):
     """Render a single page: title + stacked blocks."""
     slide = pres.slides.add_slide(layout_by_name(pres, f"BYOM {level_name} Page"))
+    if page_spec.get("hidden"):
+        slide.element.set("show", "0")
     add_page_chrome(slide, palette, lesson_num, page_num,
                     footer_for(grade, level_name, lesson_num, lesson_title),
                     grade=grade, lesson_title=lesson_title, section=section)
@@ -697,6 +699,14 @@ def render_page(pres, palette, level_name, grade, lesson_num, lesson_title,
             key = block.get("_source_slide") or id(block)
             if key not in teacher_notes_by_source:
                 teacher_notes_by_source[key] = block["_teacher_notes"]
+                teacher_notes_order.append(key)
+        # teaching_slide blocks carry notes directly on the block
+        # (populated by landscape_to_yaml.py's full-slides mode from the
+        # source slide's speaker notes).
+        if kind == "teaching_slide" and block.get("teacher_notes"):
+            key = block.get("source_slide") or id(block)
+            if key not in teacher_notes_by_source:
+                teacher_notes_by_source[key] = block["teacher_notes"]
                 teacher_notes_order.append(key)
     all_notes = []
     for key in teacher_notes_order:
@@ -780,6 +790,7 @@ def render(yaml_path: Path, out_dir: Path, *,
                 "title": entry.get("title", ""),
                 "blocks": blocks,
                 "decorative_image": entry.get("decorative_image"),
+                "hidden": entry.get("hidden", False),
             }
             render_page(pres, palette, level_name, grade, lesson, title,
                         page_num, page_spec, section=section)

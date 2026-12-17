@@ -499,24 +499,7 @@ def add_page_chrome(slide, palette, lesson_num, page_num, footer_text,
         brand.rotation = 90 if verso else 270
     except Exception:
         pass
-    # Small white RMT hand icon in the lower spine (above page number).
-    import os
-    from pptx.util import Inches as _Inches
-    for logo_name in ("rmt_logo_reg.png", "rmt_logo_adv.png"):
-        p = os.path.join(os.path.dirname(__file__), "assets", logo_name)
-        if os.path.exists(p):
-            try:
-                # Logo horizontally centered in the strip.
-                logo_x = strip_x + (STRIP_W - 0.24) / 2
-                slide.shapes.add_picture(p, _Inches(logo_x), _Inches(9.68),
-                                         width=_Inches(0.24), height=_Inches(0.29))
-                break
-            except Exception:
-                pass
-    # Bottom: page number centered in the strip
-    add_text(slide, strip_x, 10.22, STRIP_W, 0.42, str(page_num),
-             font=FONT_HEADING, size=13, bold=True, color=palette["white"],
-             align=PP_ALIGN.CENTER, margin=0.0, anchor=MSO_ANCHOR.MIDDLE)
+    # (Spine logo + page number removed per user request 2026-12-16.)
     # Main-body footer (narrower so it doesn't bleed under the side strip).
     # On verso pages, shift footer right so it starts past the strip.
     footer_left = 0.65 + (STRIP_W if verso else 0.0)

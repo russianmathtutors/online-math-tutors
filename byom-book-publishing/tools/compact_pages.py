@@ -234,7 +234,10 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
             cur_page_blocks = [pb_i]
             cur_page_title = title_i
             cur_weight = w_i + (TITLE_WEIGHT if title_i else 0.0)
-            while cur_weight < PAGE_WEIGHT_BUDGET - 0.4:
+            # Hidden blocks (from Peterson hidden slides) must not share a
+            # page with visible content — emit them alone.
+            cur_hidden = bool(pb_i.get("hidden"))
+            while not cur_hidden and cur_weight < PAGE_WEIGHT_BUDGET - 0.4:
                 slack = PAGE_WEIGHT_BUDGET - cur_weight
                 best_j = -1
                 shrink_h = None
@@ -247,6 +250,9 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
                     if not live[j][3]:
                         next_j = j
                         break
+                if next_j is not None and live[next_j][1].get("hidden"):
+                    # Next block is hidden → cannot share this page with it.
+                    break
                 if next_j is not None:
                     wj = live[next_j][2]
                     if wj <= slack:
@@ -290,7 +296,10 @@ def compact_level_plan(level_plan, problems_by_number, level=None):
                 cur_page_blocks.append({"type": "hline"})
                 cur_page_blocks.append(pb_j)
                 cur_weight += w_j
-            repacked.append({"title": cur_page_title, "blocks": cur_page_blocks})
+            page_out = {"title": cur_page_title, "blocks": cur_page_blocks}
+            if cur_hidden:
+                page_out["hidden"] = True
+            repacked.append(page_out)
             i += 1
         return repacked
 

@@ -641,43 +641,36 @@ Replaces em-dash (`—`) and en-dash (`–`) with ` · ` (middot with spaces, wh
 
 **Use this pipeline — do NOT ask an agent to write a custom Python build script.** The agent-driven approach historically produced files with silent figure drops, Grade 0 labels, content overflowing the footer, swapped figure/prompt pairings, and 1-problem-per-page waste. The auto-pipeline below enforces all §1 / §8.0 / §8.0-pre / §8.1 / §8.6 / §8.10 / §8.11 rules deterministically.
 
-**4 commands per lesson:**
+**3 commands per lesson (full-slides mode):**
 
 ```bash
-# 1. Extract landscape → YAML (prompts auto-paired to figures by spatial containment,
-#    TABLE+GROUP composites unioned, baked-in text stripped, assets cropped clean)
-python3 /tmp/byom_extract/landscape_to_yaml.py \
+# 1. Extract landscape → YAML: each content slide → one teaching_slide block carrying a full-slide PNG
+python3 tools/landscape_to_yaml.py \
     "Russian Math (BYOM)/<Grade>/Lessons N-N/<landscape>.pptx" \
     our_<grade>_lesson<L>.yaml \
     --grade <K|1|2|...|8> --lesson <L> --title "<Topic>" \
     --asset-dir /tmp/byom_extract/<grade>_l<L>_assets
 
-# 2. Pack problems into pages (4.2-slot budget, calibrated per-image weight 0.6-1.4)
-python3 /tmp/byom_extract/compact_pages.py our_<grade>_lesson<L>.yaml
+# 2. Pack 2 landscape slides per US-Letter portrait page
+python3 tools/compact_pages.py our_<grade>_lesson<L>.yaml
 
-# 3. Re-number problems sequentially within CW/HW
-python3 /tmp/byom_extract/renumber_sequential.py our_<grade>_lesson<L>.yaml --apply
+# 3. Render both Regular and Advanced pptx
+python3 tools/render_lesson.py our_<grade>_lesson<L>.yaml
 
-# 4. Render both Regular and Advanced pptx
-python3 /tmp/byom_extract/render_lesson.py our_<grade>_lesson<L>.yaml
-
-# 5. Deliver
+# 4. Deliver
 cp RMT_BYOM_<Grade>_Lesson<L>_*_Regular.pptx  "Russian Math (BYOM Regular)/<Grade>/Lessons <range>/"
 cp RMT_BYOM_<Grade>_Lesson<L>_*_Advanced.pptx "Russian Math (BYOM Advanced)/<Grade>/Lessons <range>/"
 ```
 
-**What the pipeline does automatically (no manual steps):**
-- Parses "#N text" prompts from landscape slides (prompt text + y+x bounding box per problem)
-- Side-by-side prompts on same row → split by x-range
-- Strips ALL text runs (standalone + nested-in-groups) from the clean rendering so no prompt/baked-in text leaks into figure crops
-- Pairs each prompt with figure shapes (GROUP, TABLE, PICTURE) by spatial containment of figure centers
-- Prefers GROUP/TABLE over standalone PICTURE (filters decorative mascots automatically)
-- When multiple shapes belong to one problem (e.g., table grid + pattern overlay), extracts their union bounding box as a single asset
-- Normalizes prompt whitespace (collapses `\s+` → single space)
-- Writes YAML with `asset:` field pointing to clean PNG
-- Compactor packs 3-4 image-bearing problems per page (image weight 0.6 for 1 image)
-- Renderer adds Grade+Lesson eyebrow (Grade K for grade=0), Name field, full-height side strip with mirror margins, HOMEWORK banner with 45° hatching, correct per-grade palette
-- Americanization (× / ÷ / commas / character roster) applied per §8.10
+**What the pipeline does automatically:**
+- Identifies every source slide with substantive content (non-chrome text OR 2"+ picture/group/table) and skips title/blank slides.
+- Renders each such slide as a 300dpi PNG via LibreOffice + pdftoppm, preserving Peterson's native layout, numbering (#N), figures, teacher boxes, and worked examples exactly as drawn.
+- Writes YAML with `teaching_slide` blocks only — no per-problem prompt parsing, no figure crops.
+- Compactor packs ~2 landscape slides per portrait page (each ~4" tall at 7.1" width).
+- Renderer adds Grade+Lesson eyebrow (Grade K for grade=0), Name field, full-height side strip with mirror margins, correct per-grade palette.
+- Speaker notes from the source slide travel through as teacher notes on the output slide.
+
+**Why full-slides instead of per-problem extraction?** The per-problem pipeline (parse #N prompts → pair with figure shapes → crop → compact) had too many failure modes: silent figure drops, sub-items lost when one problem spanned two slides, English text in sticky-notes stripped as "Russian decoration", pale-fill placeholders either over- or under-filtered. Peterson's own landscape slide IS the pedagogical unit — rendering it as-is removes every one of those failure modes with no downside: the student gets Peterson's intended visual composition.
 
 **When to use the legacy agent-driven flow** (RUNBOOK §1-8 below): only when the landscape source is unusually structured (tables inside tables, embedded video, custom SmartArt) and the auto-pipeline can't extract cleanly. In practice this is rare.
 
