@@ -1,0 +1,12 @@
+# Claude Code runtime
+.claude/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# PowerPoint lockfiles (created when a file is open)
+~$*
+
+# Manual backup snapshots
+*.BAK_before_merge.*

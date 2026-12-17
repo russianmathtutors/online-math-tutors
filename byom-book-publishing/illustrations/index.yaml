@@ -1,0 +1,12 @@
+# BYOM illustration library index
+# Each entry: file path → keywords (problem-matcher scans problem text for these)
+# File: file path (relative to this dir) → { keywords: [list of tags] }
+#
+# Categories (by folder):
+#   characters/  — reusable mascots (kids, animals, people)
+#   objects/     — reusable objects (basket, vase, stamps, house, flower)
+#   geometry/    — shapes (triangle, rectangle, parallelepiped, angle)
+#   per-problem/ — one-off illustrations with no reuse
+#
+# Agents populate this file during curation.
+images: {}
