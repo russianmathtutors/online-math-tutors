@@ -59,7 +59,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p1, pres, L, g1.cx, 4.44, g1.cw, 2, "Find digit 2 in the picture and circle it in red:");
   kit.addCard(p1, pres, L, tx, 4.86, g1.rightEdge - tx, 2.26);
   // p2_hidden_2.png: 677 x 220 -> w = 6.18, h = 2.01
-  p1.addImage({ path: path.join(ASSETS, "p2_hidden_2.png"), x: tx + 0.21, y: 4.98, w: 6.18, h: 2.01 });
+  kit.addImageFit(p1, path.join(ASSETS, "p2_hidden_2.png"), tx + 0.16, 4.94, 6.28, 2.12);
 
   kit.addHLine(p1, pres, L, g1.cx, 7.32, g1.cw);
 
@@ -98,7 +98,7 @@ async function buildLevel(levelKey) {
   p1.addNotes(
     "Lesson 9 Objective (Digit and Number 2, Inside and Outside): Introduce number/digit 2, compose/decompose 2 (1+1=2, 2-1=1), and practice inside/outside.\n\n" +
     "#1 Answer key: Second day = Tuesday (Monday/Tuesday depending on week convention; US Sunday/Monday start -> Monday or Tuesday). Second month = February.\n" +
-    "#2 Answer key: Circle the hidden digit 2 shapes inside the bush, rabbit ears/body, and fox tail/curves.\n" +
+    "#2 Answer key: Circle the 4 camouflaged digit 2 curves blended into the bush branches (upper-left, middle, middle-right) and the curved meadow ground line between the bunny and fox.\n" +
     "#3 Answer key: 1 + 1 = 2; 1 + 1 = 2; 2 - 1 = 1; 2 - 1 = 1. (Boxes: [red rect, green tri], [red rect, green tri], [green tri], [red rect].)"
   );
 
@@ -111,14 +111,12 @@ async function buildLevel(levelKey) {
   // #4 Color the digit two and finish drawing the picture. (Left column)
   tx = kit.addPrompt(p2, pres, L, g2.cx, 0.98, 3.44, 4, "Color the digit two and finish drawing the picture.", { h: 0.50, fontSize: 10.4 });
   kit.addCard(p2, pres, L, g2.cx, 1.66, 3.44, 1.92);
-  // p4_swans_2.png: 614 x 225 -> w = 3.14, h = 1.15
-  p2.addImage({ path: path.join(ASSETS, "p4_swans_2.png"), x: g2.cx + 0.15, y: 2.04, w: 3.14, h: 1.15 });
+  kit.addImageFit(p2, path.join(ASSETS, "p4_swans_2.png"), g2.cx + 0.14, 1.76, 3.16, 1.72);
 
   // #5 Paint two shells inside the aquarium in red and three shells on the outside in blue. (Right column)
   kit.addPrompt(p2, pres, L, g2.cx + 3.66, 0.98, 3.44, 5, "Paint two shells inside the aquarium in red and three shells on the outside in blue.", { h: 0.60, fontSize: 9.8 });
   kit.addCard(p2, pres, L, g2.cx + 3.66, 1.66, 3.44, 1.92);
-  // p5_aquarium.png: 465 x 258 -> w = 2.74, h = 1.52
-  p2.addImage({ path: path.join(ASSETS, "p5_aquarium.png"), x: g2.cx + 4.01, y: 1.86, w: 2.74, h: 1.52 });
+  kit.addImageFit(p2, path.join(ASSETS, "p5_aquarium.png"), g2.cx + 3.76, 1.74, 3.24, 1.76);
 
   kit.addHLine(p2, pres, L, g2.cx, 3.78, g2.cw);
 
@@ -232,7 +230,7 @@ async function buildLevel(levelKey) {
   kit.drawGeo(p5, pres, "diamond", tx + 0.24, 4.66, 0.32, 0.34, "B91C1C");
   kit.drawGeo(p5, pres, "circle",  tx + 0.64, 4.66, 0.32, 0.32, "B91C1C");
   kit.drawGeo(p5, pres, "square",  tx + 1.04, 4.67, 0.30, 0.30, "0070C0");
-  kit.addSignBox(p5, pres, L, tx + 1.56, 4.64, 0.38, "");
+  p5.addShape(pres.ShapeType.star6, { x: tx + 1.55, y: 4.63, w: 0.40, h: 0.40, fill: { color: "FDEBD0" }, line: { color: "B45309", width: 1.1 } });
   kit.addCard(p5, pres, L, tx + 2.04, 4.52, 1.32, 0.62, { border: "94A3B8" });
   kit.drawGeo(p5, pres, "circle",   tx + 2.14, 4.66, 0.32, 0.32, "B91C1C");
   kit.drawGeo(p5, pres, "triangle", tx + 2.54, 4.66, 0.32, 0.32, "FFCA28");
@@ -253,7 +251,7 @@ async function buildLevel(levelKey) {
   kit.drawGeo(p5, pres, "circle",   tx + 1.30, 5.57, 0.32, 0.32, "B91C1C");
   kit.drawGeo(p5, pres, "triangle", tx + 1.72, 5.57, 0.32, 0.32, "FFCA28");
   kit.drawGeo(p5, pres, "square",   tx + 2.14, 5.58, 0.30, 0.30, "0070C0");
-  kit.addSignBox(p5, pres, L, tx + 2.74, 5.54, 0.38, "");
+  p5.addShape(pres.ShapeType.star6, { x: tx + 2.73, y: 5.53, w: 0.40, h: 0.40, fill: { color: "FDEBD0" }, line: { color: "B45309", width: 1.1 } });
   kit.addCard(p5, pres, L, tx + 3.24, 5.42, 1.06, 0.62, { border: "94A3B8" });
   kit.drawGeo(p5, pres, "circle",   tx + 3.38, 5.57, 0.32, 0.32, "FFCA28");
   kit.drawGeo(p5, pres, "circle",   tx + 3.82, 5.57, 0.32, 0.32, "B91C1C");
@@ -283,6 +281,8 @@ async function buildLevel(levelKey) {
     [4.54, 7.72, "0070C0"], [4.62, 9.32, "0070C0"], [5.32, 8.10, "FFCA28"],
   ].forEach(([dx, y, f]) => kit.drawGeo(p5, pres, "square", tx + dx, y, 0.30, 0.30, f));
 
+  // Starter curved hint line over top red square (matches original L9 #10!)
+  p5.addShape(pres.ShapeType.arc, { x: tx + 2.52, y: 7.30, w: 1.42, h: 0.66, angleRange: [195, 345], line: { color: "1E293B", width: 1.4 } });
   p5.addNotes(
     "Original #8 (HW #1) Answer key: Repeat the 4-column block (blue top row, red bottom row, stepped red/blue middle rows with yellow dots).\n" +
     "Original #9 (HW #2) Answer key:\n  Row 1: + (combining 3 + 3 = 6 shapes).\n  Row 2: − (removing yellow & red circles from 5 leaves green rect, yellow triangle, blue square). Note: fixed the source's accidental red triangle to yellow so the subtraction is exact.\n" +

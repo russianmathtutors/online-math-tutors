@@ -67,7 +67,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p1, pres, L, g1.cx, 4.54, g1.cw, 2, "Color one mushroom brown and all other mushrooms yellow.");
   kit.addCard(p1, pres, L, tx, 4.96, g1.rightEdge - tx, 2.38);
   // p2_stump.png: 452 x 202 -> w = 4.68, h = 2.09
-  p1.addImage({ path: path.join(ASSETS, "p2_stump.png"), x: tx + 0.96, y: 5.10, w: 4.68, h: 2.09 });
+  kit.addImageFit(p1, path.join(ASSETS, "p2_stump.png"), tx + 0.46, 5.08, 5.68, 2.14);
 
   kit.addHLine(p1, pres, L, g1.cx, 7.56, g1.cw);
 
@@ -103,13 +103,13 @@ async function buildLevel(levelKey) {
   const vpX0 = tx + 0.16;
   for (let i = 0; i < 3; i++) {
     const vx = vpX0 + i * (vpW + vpGap);
-    p2.addImage({ path: path.join(ASSETS, "p4_vase_pair.png"), x: vx, y: 2.34, w: vpW, h: vpH });
+    kit.addImageFit(p2, path.join(ASSETS, "p4_vase_pair.png"), vx, 2.12, vpW, 1.06);
     p2.addText(`Way ${i + 1}`, {
       x: vx, y: 3.28, w: vpW, h: 0.28,
       fontFace: kit.BODY_FONT, fontSize: 9.5, color: L.muted, align: "center", valign: "middle", margin: 0, isTextBox: true,
     });
   }
-  p2.addImage({ path: path.join(ASSETS, "p4_rabbit_flowers.png"), x: tx + 4.98, y: 1.62, w: 1.38, h: 2.02 });
+  kit.addImageFit(p2, path.join(ASSETS, "p4_rabbit_flowers.png"), tx + 4.94, 1.62, 1.48, 2.02);
 
   kit.addHLine(p2, pres, L, g2.cx, 4.10, g2.cw);
 
@@ -215,7 +215,7 @@ async function buildLevel(levelKey) {
   );
   kit.addCard(p5, pres, L, tx, 1.56, g5.rightEdge - tx, 2.86);
   // p8_clowns.png: 477 x 215 -> w = 5.66, h = 2.55
-  p5.addImage({ path: path.join(ASSETS, "p8_clowns.png"), x: tx + 0.47, y: 1.72, w: 5.66, h: 2.55 });
+  kit.addImageFit(p5, path.join(ASSETS, "p8_clowns.png"), tx + 0.28, 1.68, 6.04, 2.62);
 
   kit.addHLine(p5, pres, L, g5.cx, 4.68, g5.cw);
 
@@ -250,7 +250,6 @@ async function buildLevel(levelKey) {
   drawSpiral(tx + 0.18, 5.60, 2);
   drawSpiral(tx + 0.18 + bw9, 5.60, 4);
   drawSpiral(tx + 0.18 + 2 * bw9, 5.60, 6);
-  p5.addText("?", { x: tx + 0.18 + 3 * bw9, y: 5.60, w: bw9, h: bh9, fontFace: kit.HEAD_FONT, fontSize: 28, bold: true, color: L.muted, align: "center", valign: "middle", margin: 0, isTextBox: true });
 
   p5.addNotes(
     "Original #8 (HW #1) Answer key: Note differences in hats, balloons, suit colors, and buttons. Collar colors: LEFT clown = YELLOW; MIDDLE clown = GREEN; RIGHT clown = BLUE.\n" +
@@ -267,7 +266,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p6, pres, L, g6.cx, 1.00, g6.cw, 3, "Color the digit one and finish drawing the hedgehog's needles.");
   kit.addCard(p6, pres, L, tx, 1.46, g6.rightEdge - tx, 3.16);
   // p10_hedgehog_1.png: 582 x 281 -> w = 5.76, h = 2.78
-  p6.addImage({ path: path.join(ASSETS, "p10_hedgehog_1.png"), x: tx + 0.42, y: 1.65, w: 5.76, h: 2.78 });
+  kit.addImageFit(p6, path.join(ASSETS, "p10_hedgehog_1.png"), tx + 0.26, 1.56, 6.08, 2.94);
 
   kit.addHLine(p6, pres, L, g6.cx, 4.92, g6.cw);
 

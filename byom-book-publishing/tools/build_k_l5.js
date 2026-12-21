@@ -88,16 +88,16 @@ async function buildLevel(levelKey) {
   let tx = kit.addPrompt(p1, pres, L, g1.cx, 1.88, g1.cw, 1, "Count the first part, count the second part and count the whole.");
   kit.addCard(p1, pres, L, tx, 2.28, g1.rightEdge - tx, 1.98);
   kit.addCard(p1, pres, L, tx + 0.16, 2.46, 1.72, 0.80, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p1_mush_red.png"), x: tx + 0.28, y: 2.58, w: 1.48, h: 0.57 });
+  kit.addImageFit(p1, path.join(ASSETS, "p1_mush_red.png"), tx + 0.24, 2.52, 1.56, 0.68);
   p1.addText("+", { x: tx + 1.88, y: 2.46, w: 0.34, h: 0.80, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 2.22, 2.46, 1.84, 0.80, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p1_mush_brown.png"), x: tx + 2.30, y: 2.60, w: 1.68, h: 0.52 });
+  kit.addImageFit(p1, path.join(ASSETS, "p1_mush_brown.png"), tx + 2.28, 2.52, 1.72, 0.68);
   p1.addText("=", { x: tx + 4.06, y: 2.46, w: 0.34, h: 0.80, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.40, 2.46, 2.04, 0.80, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p1_mush_red.png"), x: tx + 4.46, y: 2.67, w: 0.84, h: 0.32 });
-  p1.addImage({ path: path.join(ASSETS, "p1_mush_brown.png"), x: tx + 5.30, y: 2.68, w: 1.08, h: 0.33 });
+  kit.addImageFit(p1, path.join(ASSETS, "p1_mush_red.png"), tx + 4.46, 2.60, 0.78, 0.52);
+  kit.addImageFit(p1, path.join(ASSETS, "p1_mush_brown.png"), tx + 5.26, 2.60, 1.12, 0.52);
   // Hedgehogs on grass below
-  p1.addImage({ path: path.join(ASSETS, "p1_hedgehogs_grass.png"), x: tx + 0.16, y: 3.40, w: 6.28, h: 0.70 });
+  kit.addImageFit(p1, path.join(ASSETS, "p1_hedgehogs_grass.png"), tx + 0.16, 3.30, 6.28, 0.90, "center", "bottom");
 
   kit.addHLine(p1, pres, L, g1.cx, 4.44, g1.cw);
 
@@ -109,7 +109,7 @@ async function buildLevel(levelKey) {
   kit.addCard(p1, pres, L, tx + 2.34, 5.20, 1.82, 0.78, { border: "38BDF8" });
   p1.addText("=", { x: tx + 4.16, y: 5.20, w: 0.36, h: 0.78, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.52, 5.20, 1.92, 0.78, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p2_hedgehogs_grass.png"), x: tx + 0.16, y: 6.08, w: 6.28, h: 0.72 });
+  kit.addImageFit(p1, path.join(ASSETS, "p2_hedgehogs_grass.png"), tx + 0.16, 6.00, 6.28, 0.88, "center", "bottom");
 
   kit.addHLine(p1, pres, L, g1.cx, 7.06, g1.cw);
 
@@ -118,18 +118,18 @@ async function buildLevel(levelKey) {
   kit.addCard(p1, pres, L, tx, 7.64, g1.rightEdge - tx, 2.40);
   // Row 1: 4 green + 1 red = [ ]
   kit.addCard(p1, pres, L, tx + 0.30, 7.80, 1.56, 0.96, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p3_green_apples4.png"), x: tx + 0.66, y: 7.86, w: 0.84, h: 0.86 });
+  kit.addImageFit(p1, path.join(ASSETS, "p3_green_apples4.png"), tx + 0.38, 7.86, 1.40, 0.84);
   p1.addText("+", { x: tx + 1.94, y: 7.80, w: 0.36, h: 0.96, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 2.38, 7.80, 1.56, 0.96, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p3_red_apple.png"), x: tx + 2.86, y: 7.97, w: 0.60, h: 0.63 });
+  kit.addImageFit(p1, path.join(ASSETS, "p3_red_apple.png"), tx + 2.46, 7.90, 1.40, 0.76);
   p1.addText("=", { x: tx + 4.02, y: 7.80, w: 0.36, h: 0.96, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.46, 7.80, 1.84, 0.96, { border: "38BDF8", dash: true });
   // Row 2: 1 red + 4 green = [ ]
   kit.addCard(p1, pres, L, tx + 0.30, 8.92, 1.56, 0.96, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p3_red_apple.png"), x: tx + 0.78, y: 9.09, w: 0.60, h: 0.63 });
+  kit.addImageFit(p1, path.join(ASSETS, "p3_red_apple.png"), tx + 0.38, 9.02, 1.40, 0.76);
   p1.addText("+", { x: tx + 1.94, y: 8.92, w: 0.36, h: 0.96, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 2.38, 8.92, 1.56, 0.96, { border: "38BDF8" });
-  p1.addImage({ path: path.join(ASSETS, "p3_green_apples4.png"), x: tx + 2.74, y: 8.98, w: 0.84, h: 0.86 });
+  kit.addImageFit(p1, path.join(ASSETS, "p3_green_apples4.png"), tx + 2.46, 8.98, 1.40, 0.84);
   p1.addText("=", { x: tx + 4.02, y: 8.92, w: 0.36, h: 0.96, fontFace: kit.HEAD_FONT, fontSize: 20, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.46, 8.92, 1.84, 0.96, { border: "38BDF8", dash: true });
 
@@ -149,9 +149,9 @@ async function buildLevel(levelKey) {
   // #4 Come up with names for each picture. Which object or animal does not belong? Circle it with red color.
   tx = kit.addPrompt(p2, pres, L, g2.cx, 1.00, g2.cw, 4, "Come up with names for each picture. Which object or animal does not belong? Circle it with red color.", { h: 0.42 });
   kit.addCard(p2, pres, L, tx, 1.54, 3.16, 2.38);
-  p2.addImage({ path: path.join(ASSETS, "p4_box1.png"), x: tx + 0.36, y: 1.68, w: 2.44, h: 2.14 });
+  kit.addImageFit(p2, path.join(ASSETS, "p4_box1.png"), tx + 0.14, 1.64, 2.88, 2.18);
   kit.addCard(p2, pres, L, tx + 3.44, 1.54, 3.16, 2.38);
-  p2.addImage({ path: path.join(ASSETS, "p4_box2.png"), x: tx + 3.74, y: 1.68, w: 2.56, h: 2.12 });
+  kit.addImageFit(p2, path.join(ASSETS, "p4_box2.png"), tx + 3.58, 1.64, 2.88, 2.18);
 
   kit.addHLine(p2, pres, L, g2.cx, 4.14, g2.cw);
 
@@ -189,10 +189,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p2, pres, L, g2.cx, 6.92, g2.cw, 6, "Help the ant to get home.", { isChallenge: isAdv });
   kit.addCard(p2, pres, L, tx, 7.34, g2.rightEdge - tx, 2.70);
   // p6_ant_maze.png: 756 x 274 -> w = 6.32, h = 2.29
-  p2.addImage({
-    path: path.join(ASSETS, "p6_ant_maze.png"),
-    x: tx + 0.14, y: 7.55, w: 6.32, h: 2.29,
-  });
+  kit.addImageFit(p2, path.join(ASSETS, "p6_ant_maze.png"), tx + 0.12, 7.46, 6.36, 2.46);
 
   p2.addNotes(
     "#4 Answer key: Left box = Insects (plus baby chick -> circle the CHICK in red). Right box = Trees (plus pink flower -> circle the FLOWER in red).\n" +
@@ -249,7 +246,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p5, pres, L, g5.cx, 1.00, g5.cw, 1, "Find identical pictures and match them:");
   kit.addCard(p5, pres, L, tx, 1.44, g5.rightEdge - tx, 3.04);
   // p8_gnomes.png: 601 x 266 -> w = 6.08, h = 2.69
-  p5.addImage({ path: path.join(ASSETS, "p8_gnomes.png"), x: tx + 0.26, y: 1.62, w: 6.08, h: 2.69 });
+  kit.addImageFit(p5, path.join(ASSETS, "p8_gnomes.png"), tx + 0.18, 1.54, 6.24, 2.84);
 
   kit.addHLine(p5, pres, L, g5.cx, 4.74, g5.cw);
 
@@ -279,7 +276,7 @@ async function buildLevel(levelKey) {
   kit.drawGeo(p5, pres, "circle",   tx + 4.62, 8.94, 0.92, 0.80, "FFFFFF");
 
   p5.addNotes(
-    "Original #8 (HW #1) Answer key: Compare hat colors/stripes, tassel color, and mouth expression carefully to connect the identical picture pair (top-left and bottom-right both have red-white striped hat, yellow tassel, and worried mouth!).\n" +
+    "Original #8 (HW #1) Answer key: Top-left and bottom-right gnomes are IDENTICAL (red-white striped hat leaning right, red cuff, yellow pom-pom). Differences on the 4 decoys: top-middle = green pom-pom; top-right = hat leans LEFT; bottom-left = blue pom-pom; bottom-middle = orange-gold cuff.\n" +
     "Original #9 (HW #2) Answer key: Color ONLY the 2 circles/round shapes above the red line in BLUE (do not color the flat oval). Color ONLY the 2 triangles below the red line in YELLOW."
   );
 
@@ -293,7 +290,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p6, pres, L, g6.cx, 1.00, g6.cw, 3, "Color the box on top of the table red, the box under the table blue, and the box below the books green.", { h: 0.42 });
   kit.addCard(p6, pres, L, tx, 1.54, g6.rightEdge - tx, 3.66);
   // p10_shelf_table.png: 402 x 331 -> w = 4.02, h = 3.31
-  p6.addImage({ path: path.join(ASSETS, "p10_shelf_table.png"), x: tx + 1.29, y: 1.72, w: 4.02, h: 3.31 });
+  kit.addImageFit(p6, path.join(ASSETS, "p10_shelf_table.png"), tx + 0.30, 1.64, 6.00, 3.44);
 
   kit.addHLine(p6, pres, L, g6.cx, 5.44, g6.cw);
 
@@ -325,7 +322,7 @@ async function buildLevel(levelKey) {
   drawEqRow(9.02, [], [], true);
 
   p6.addNotes(
-    "Original #10 (HW #3) Answer key: Box on top of the round table (next to apple) = RED; box under the round table = BLUE; box on the bottom shelf below the books (next to radio) = GREEN.\n" +
+    "Original #10 (HW #3) Answer key: Box on top of the round table (next to apple) = RED; box under the round table = BLUE; box on the bottom shelf below the books (next to bowl) = GREEN.\n" +
     "Original #11 (HW #4) Answer key: No, swapping the parts does NOT change the whole!\n" +
     "  Pair 1: [star, trapezoid] + [star] = [star, trapezoid, star]. Swapped: [star] + [star, trapezoid] = [star, trapezoid, star].\n" +
     "  Pair 2: [yellow tri, yellow tri, red sq] + [yellow tri, blue circ] = all 5 shapes. Swapped gives the exact same 5 shapes!"

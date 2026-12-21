@@ -57,7 +57,7 @@ async function buildLevel(levelKey) {
   );
   kit.addCard(p1, pres, L, tx, 2.66, g1.rightEdge - tx, 2.66);
   // p1_rabbits.png: 611 x 230 -> w = 6.08, h = 2.29
-  p1.addImage({ path: path.join(ASSETS, "p1_rabbits.png"), x: tx + 0.26, y: 2.84, w: 6.08, h: 2.29 });
+  kit.addImageFit(p1, path.join(ASSETS, "p1_rabbits.png"), tx + 0.20, 2.74, 6.20, 2.62);
 
   kit.addHLine(p1, pres, L, g1.cx, 5.58, g1.cw);
 
@@ -69,17 +69,17 @@ async function buildLevel(levelKey) {
   kit.addCard(p1, pres, L, tx, 6.36, g1.rightEdge - tx, 3.60);
   // Vertical red divider line
   p1.addShape(pres.ShapeType.line, { x: tx + 3.30, y: 6.56, w: 0, h: 3.20, line: { color: "B91C1C", width: 1.6 } });
-  // Left side shapes
-  kit.drawGeo(p1, pres, "hexagon",  tx + 0.24, 6.72, 0.72, 0.64, "FFFFFF");
-  kit.drawGeo(p1, pres, "circle",   tx + 1.06, 6.62, 0.64, 0.64, "FFFFFF");
-  kit.drawGeo(p1, pres, "triangle", tx + 1.76, 6.68, 0.76, 0.68, "FFFFFF");
-  kit.drawGeo(p1, pres, "oval",     tx + 2.40, 6.62, 0.78, 0.38, "FFFFFF");
-  kit.drawGeo(p1, pres, "triangle", tx + 0.20, 7.62, 0.90, 0.86, "FFFFFF");
-  kit.drawGeo(p1, pres, "circle",   tx + 0.84, 7.36, 0.62, 0.62, "FFFFFF");
-  p1.addShape(pres.ShapeType.rect, { x: tx + 1.48, y: 7.72, w: 1.18, h: 0.56, rotate: 30, fill: { color: "FFFFFF" }, line: { color: "1F2937", width: 1.15 } });
-  kit.drawGeo(p1, pres, "square",   tx + 2.52, 7.42, 0.58, 0.58, "FFFFFF");
-  kit.drawGeo(p1, pres, "square",   tx + 1.12, 8.76, 0.62, 0.62, "FFFFFF");
-  kit.drawGeo(p1, pres, "circle",   tx + 2.38, 8.66, 0.68, 0.68, "FFFFFF");
+  // Left side shapes (cleanly spaced - zero overlap!)
+  kit.drawGeo(p1, pres, "hexagon",  tx + 0.22, 6.66, 0.70, 0.62, "FFFFFF");
+  kit.drawGeo(p1, pres, "circle",   tx + 1.06, 6.62, 0.60, 0.60, "FFFFFF");
+  kit.drawGeo(p1, pres, "triangle", tx + 1.80, 6.66, 0.72, 0.64, "FFFFFF");
+  kit.drawGeo(p1, pres, "oval",     tx + 2.48, 6.68, 0.72, 0.36, "FFFFFF");
+  kit.drawGeo(p1, pres, "triangle", tx + 0.16, 7.66, 0.84, 0.80, "FFFFFF");
+  kit.drawGeo(p1, pres, "circle",   tx + 0.90, 7.36, 0.56, 0.56, "FFFFFF");
+  p1.addShape(pres.ShapeType.rect, { x: tx + 1.18, y: 8.10, w: 1.06, h: 0.48, rotate: 24, fill: { color: "FFFFFF" }, line: { color: "1F2937", width: 1.15 } });
+  kit.drawGeo(p1, pres, "square",   tx + 2.48, 7.38, 0.56, 0.56, "FFFFFF");
+  kit.drawGeo(p1, pres, "square",   tx + 0.96, 9.04, 0.60, 0.60, "FFFFFF");
+  kit.drawGeo(p1, pres, "circle",   tx + 2.38, 8.78, 0.64, 0.64, "FFFFFF");
   // Right side shapes
   p1.addShape(pres.ShapeType.rect, { x: tx + 3.60, y: 6.66, w: 0.58, h: 0.58, rotate: 30, fill: { color: "FFFFFF" }, line: { color: "1F2937", width: 1.15 } });
   kit.drawGeo(p1, pres, "circle",   tx + 4.46, 6.60, 0.62, 0.62, "FFFFFF");
@@ -172,29 +172,29 @@ async function buildLevel(levelKey) {
 
   kit.addHLine(p2, pres, L, g2.cx, 3.80, g2.cw);
 
-  // #4 Who is on the left/right side of Pinocchio and Crocodile Gena?
+  // #4 Who is on the left/right side of the puppet and the alligator?
   tx = kit.addPrompt(p2, pres, L, g2.cx, 4.02, g2.cw, 4,
-    "Who is on the left side of Pinocchio, and who is on his right? Who is standing on the Crocodile Gena's right side and his left?",
+    "Who is on the left side of the puppet, and who is on his right? Who is standing on the alligator's right side and his left?",
     { h: 0.44 }
   );
-  kit.addCard(p2, pres, L, tx, 4.58, g2.rightEdge - tx, 2.60);
-  p2.addImage({ path: path.join(ASSETS, "p4_group1.png"), x: tx + 0.16, y: 4.86, w: 3.12, h: 1.35 });
-  p2.addShape(pres.ShapeType.line, { x: tx + 3.42, y: 4.80, w: 0, h: 2.16, line: { color: L.hairline, width: 0.9, dashType: "dash" } });
-  p2.addImage({ path: path.join(ASSETS, "p4_group2.png"), x: tx + 3.56, y: 5.06, w: 2.90, h: 0.98 });
-  p2.addText("Pinocchio's left: ______________   right: ______________        Gena's right: ______________   left: ______________", {
-    x: tx + 0.14, y: 6.50, w: 6.32, h: 0.48,
+  kit.addCard(p2, pres, L, tx, 4.58, g2.rightEdge - tx, 2.66);
+  kit.addImageFit(p2, path.join(ASSETS, "p4_group1.png"), tx + 0.14, 4.78, 3.16, 1.56);
+  p2.addShape(pres.ShapeType.line, { x: tx + 3.42, y: 4.80, w: 0, h: 2.24, line: { color: L.hairline, width: 0.9, dashType: "dash" } });
+  kit.addImageFit(p2, path.join(ASSETS, "p4_group2.png"), tx + 3.54, 4.78, 2.94, 1.56);
+  p2.addText("Puppet's left: _____________   right: _____________     Alligator's right: _____________   left: _____________", {
+    x: tx + 0.14, y: 6.50, w: 6.32, h: 0.56,
     fontFace: kit.BODY_FONT, fontSize: 9.2, color: L.muted, align: "center", valign: "middle", margin: 0, isTextBox: true,
   });
 
-  kit.addHLine(p2, pres, L, g2.cx, 7.42, g2.cw);
+  kit.addHLine(p2, pres, L, g2.cx, 7.46, g2.cw);
 
   // #6 Bear back vs front view (Wait: keep exact order #5 on Page 3 CW? Yes! Put #6 after #5!)
   // Let's keep #5 on Page 3 top and #6 right below it on Page 3 for 100% strict numerical order 1,2,3,4,5,6!
   p2.addNotes(
     "#3 Answer key: Repeat the 4-column boat pattern across columns 12-15, coloring all sails blue, hulls red, and portholes yellow.\n" +
     "#4 Answer key (note BOTH characters face us, so their own left/right is opposite our page left/right!):\n" +
-    "  Pinocchio: left side = Clown (our right), right side = Girl (our left).\n" +
-    "  Crocodile Gena: right side = Cheburashka / brown creature (our left), left side = White Puppy (our right)."
+    "  Puppet boy: his left = Clown (our right), his right = Girl (our left).\n" +
+    "  Alligator: his right = Teddy bear (our left), his left = Puppy (our right)."
   );
 
   // =========================================================
@@ -203,9 +203,9 @@ async function buildLevel(levelKey) {
   const p3 = pres.addSlide({ masterName });
   const g3 = kit.addPageChrome(p3, pres, L, LESSON_NUM, LESSON_TITLE, 3, "classwork");
 
-  // #5 Help Pinocchio find mistakes and fix them. Swap the bags in the second line.
+  // #5 Find mistakes and fix them. Swap the bags in the second line.
   tx = kit.addPrompt(p3, pres, L, g3.cx, 1.00, g3.cw, 5,
-    "Help Pinocchio find mistakes and fix them. Swap the bags in the second line. What do you notice? Please explain.",
+    "Find the mistakes and fix them. Swap the bags in the second line. What do you notice? Please explain.",
     { h: 0.42, isChallenge: isAdv }
   );
   kit.addCard(p3, pres, L, tx, 1.52, g3.rightEdge - tx, 5.26);
@@ -241,7 +241,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p3, pres, L, g3.cx, 7.18, g3.cw, 6, "Draw a red flower in the bear's right hand and a blue flower in the bear's left hand.");
   kit.addCard(p3, pres, L, tx, 7.62, g3.rightEdge - tx, 2.34);
   // p6_bears.png: 698 x 197 -> w = 6.24, h = 1.76
-  p3.addImage({ path: path.join(ASSETS, "p6_bears.png"), x: tx + 0.18, y: 7.91, w: 6.24, h: 1.76 });
+  kit.addImageFit(p3, path.join(ASSETS, "p6_bears.png"), tx + 0.18, 7.76, 6.24, 2.06);
 
   p3.addNotes(
     "#5 Answer key (EXACT mistakes to catch):\n" +
@@ -285,7 +285,6 @@ async function buildLevel(levelKey) {
   drawEBox(tx + 1.70, 1.44, 1.48, 2.00, { stem: "M", items: [{ k: "square", side: "R" }, { k: "square", side: "R" }, { k: "circle", side: "L" }] });
   drawEBox(tx + 3.40, 1.44, 1.48, 2.00, { stem: "R", items: [{ k: "square", side: "R" }, { k: "circle", side: "L" }, { k: "circle", side: "L" }] });
   kit.addCard(p5, pres, L, tx + 5.10, 1.44, 1.48, 2.00, { border: L.inputBorder, dash: true });
-  p5.addText("?", { x: tx + 5.10, y: 1.44, w: 1.48, h: 2.00, fontFace: kit.HEAD_FONT, fontSize: 28, bold: true, color: L.muted, align: "center", valign: "middle", margin: 0, isTextBox: true });
 
   kit.addHLine(p5, pres, L, g5.cx, 3.68, g5.cw);
 
@@ -318,9 +317,8 @@ async function buildLevel(levelKey) {
 
   // HW #3 (Orig #9): Which one does not belong? (4 leaves -> pine branch!)
   tx = kit.addPrompt(p5, pres, L, g5.cx, 8.22, g5.cw, 3, "Which one does not belong?");
-  kit.addCard(p5, pres, L, tx, 8.64, g5.rightEdge - tx, 1.44);
-  // p9_leaves.png: 290 x 331 -> let's display cleanly at h = 1.24, w = 1.09? Better side-by-side or split? Let's just center nicely!
-  p5.addImage({ path: path.join(ASSETS, "p9_leaves.png"), x: tx + 2.75, y: 8.70, w: 1.14, h: 1.30 });
+  kit.addCard(p5, pres, L, tx, 8.64, g5.rightEdge - tx, 1.46);
+  kit.addImageFit(p5, path.join(ASSETS, "p9_leaves.png"), tx + 0.40, 8.70, 5.80, 1.34);
 
   p5.addNotes(
     "Original #7 (HW #1) Answer key: One square flips to a circle on the LEFT side at each step (bottom -> middle -> top). So the 4th box has the vertical stem on the RIGHT with 3 CIRCLES attached to the LEFT.\n" +

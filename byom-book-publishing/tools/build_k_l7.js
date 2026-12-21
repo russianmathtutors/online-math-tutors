@@ -55,30 +55,30 @@ async function buildLevel(levelKey) {
 
   // Row 1: [2 red + 3 blue] - [3 blue] = [ ]
   kit.addCard(p1, pres, L, tx + 0.34, 2.44, 1.62, 1.00, { border: "94A3B8" });
-  p1.addImage({ path: redBall,  x: tx + 0.44, y: 2.50, w: 0.48, h: 0.47 });
-  p1.addImage({ path: redBall,  x: tx + 1.02, y: 2.90, w: 0.48, h: 0.47 });
-  p1.addImage({ path: blueBall, x: tx + 1.06, y: 2.54, w: 0.28, h: 0.25 });
-  p1.addImage({ path: blueBall, x: tx + 1.50, y: 2.70, w: 0.28, h: 0.25 });
-  p1.addImage({ path: blueBall, x: tx + 0.56, y: 3.08, w: 0.28, h: 0.25 });
+  kit.addImageFit(p1, redBall,  tx + 0.44, 2.50, 0.46, 0.46);
+  kit.addImageFit(p1, redBall,  tx + 1.02, 2.90, 0.46, 0.46);
+  kit.addImageFit(p1, blueBall, tx + 1.06, 2.54, 0.28, 0.28);
+  kit.addImageFit(p1, blueBall, tx + 1.50, 2.70, 0.28, 0.28);
+  kit.addImageFit(p1, blueBall, tx + 0.56, 3.06, 0.28, 0.28);
   p1.addText("−", { x: tx + 2.02, y: 2.44, w: 0.34, h: 1.00, fontFace: kit.BODY_FONT, fontSize: 22, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 2.42, 2.44, 1.62, 1.00, { border: "94A3B8" });
-  p1.addImage({ path: blueBall, x: tx + 2.66, y: 2.58, w: 0.30, h: 0.27 });
-  p1.addImage({ path: blueBall, x: tx + 3.44, y: 2.66, w: 0.30, h: 0.27 });
-  p1.addImage({ path: blueBall, x: tx + 3.02, y: 3.02, w: 0.30, h: 0.27 });
+  kit.addImageFit(p1, blueBall, tx + 2.66, 2.58, 0.30, 0.30);
+  kit.addImageFit(p1, blueBall, tx + 3.44, 2.66, 0.30, 0.30);
+  kit.addImageFit(p1, blueBall, tx + 3.02, 3.00, 0.30, 0.30);
   p1.addText("=", { x: tx + 4.10, y: 2.44, w: 0.34, h: 1.00, fontFace: kit.BODY_FONT, fontSize: 22, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.50, 2.44, 1.76, 1.00, { border: "94A3B8", dash: true });
 
   // Row 2: [2 red + 3 blue] - [2 red] = [ ]
   kit.addCard(p1, pres, L, tx + 0.34, 3.64, 1.62, 1.00, { border: "94A3B8" });
-  p1.addImage({ path: redBall,  x: tx + 0.44, y: 3.70, w: 0.48, h: 0.47 });
-  p1.addImage({ path: redBall,  x: tx + 1.02, y: 4.10, w: 0.48, h: 0.47 });
-  p1.addImage({ path: blueBall, x: tx + 1.06, y: 3.74, w: 0.28, h: 0.25 });
-  p1.addImage({ path: blueBall, x: tx + 1.50, y: 3.90, w: 0.28, h: 0.25 });
-  p1.addImage({ path: blueBall, x: tx + 0.56, y: 4.28, w: 0.28, h: 0.25 });
+  kit.addImageFit(p1, redBall,  tx + 0.44, 3.70, 0.46, 0.46);
+  kit.addImageFit(p1, redBall,  tx + 1.02, 4.10, 0.46, 0.46);
+  kit.addImageFit(p1, blueBall, tx + 1.06, 3.74, 0.28, 0.28);
+  kit.addImageFit(p1, blueBall, tx + 1.50, 3.90, 0.28, 0.28);
+  kit.addImageFit(p1, blueBall, tx + 0.56, 4.26, 0.28, 0.28);
   p1.addText("−", { x: tx + 2.02, y: 3.64, w: 0.34, h: 1.00, fontFace: kit.BODY_FONT, fontSize: 22, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 2.42, 3.64, 1.62, 1.00, { border: "94A3B8" });
-  p1.addImage({ path: redBall,  x: tx + 2.60, y: 3.74, w: 0.50, h: 0.49 });
-  p1.addImage({ path: redBall,  x: tx + 3.30, y: 4.02, w: 0.50, h: 0.49 });
+  kit.addImageFit(p1, redBall,  tx + 2.60, 3.76, 0.48, 0.48);
+  kit.addImageFit(p1, redBall,  tx + 3.30, 4.02, 0.48, 0.48);
   p1.addText("=", { x: tx + 4.10, y: 3.64, w: 0.34, h: 1.00, fontFace: kit.BODY_FONT, fontSize: 22, bold: true, color: L.heading, align: "center", valign: "middle", margin: 0, isTextBox: true });
   kit.addCard(p1, pres, L, tx + 4.50, 3.64, 1.76, 1.00, { border: "94A3B8", dash: true });
 
@@ -110,8 +110,7 @@ async function buildLevel(levelKey) {
     kit.drawGeo(p1, pres, sh.k, cxK - sh.w / 2, 7.96 - sh.h / 2, sh.w, sh.h, sh.f);
   });
   kit.addCard(p1, pres, L, tx, 8.32, g1.rightEdge - tx, 1.72);
-  // p3_lineart.png: 1013 x 184 -> w = 6.32, h = 1.15
-  p1.addImage({ path: path.join(ASSETS, "p3_lineart.png"), x: tx + 0.14, y: 8.60, w: 6.32, h: 1.15 });
+  kit.addImageFit(p1, path.join(ASSETS, "p3_lineart.png"), tx + 0.14, 8.40, 6.32, 1.56);
 
   p1.addNotes(
     "Lesson 7 Objective (Subtraction): Introduce subtraction as removing one part from a whole and noticing that Whole - Part 1 = Part 2, and Whole - Part 2 = Part 1.\n\n" +
@@ -135,11 +134,16 @@ async function buildLevel(levelKey) {
     [{ k: "triangle", x: 0.48, f: "FACC15" }, { k: "triangle", x: 1.04, f: "FACC15" }],
     [],
   ], "−", "=");
+  // Subtle rounded highlight + arrow matching original L7 #4 (shows removing the grouped part!)
+  p2.addShape(pres.ShapeType.roundRect, { x: bx4 + 0.16, y: 1.76, w: 1.02, h: 0.52, rectRadius: 0.24, fill: { type: "none" }, line: { color: "0284C7", width: 1.1 } });
+  p2.addShape(pres.ShapeType.arc, { x: bx4 + 0.68, y: 1.56, w: 1.58, h: 0.34, angleRange: [190, 350], line: { color: "334155", width: 1.0, endArrowType: "triangle" } });
   drawEqRow(p2, pres, L, bx4, 2.48, [
     [{ k: "triangle", x: 0.24, f: "FACC15" }, { k: "triangle", x: 0.76, f: "FACC15" }, { k: "circle", x: 1.28, f: "B91C1C" }],
     [{ k: "circle", x: 0.77, f: "B91C1C" }],
     [],
   ], "−", "=");
+  p2.addShape(pres.ShapeType.ellipse, { x: bx4 + 1.19, y: 2.58, w: 0.52, h: 0.52, fill: { type: "none" }, line: { color: "0284C7", width: 1.1 } });
+  p2.addShape(pres.ShapeType.arc, { x: bx4 + 1.44, y: 2.38, w: 0.84, h: 0.32, angleRange: [190, 350], line: { color: "334155", width: 1.0, endArrowType: "triangle" } });
   drawEqRow(p2, pres, L, bx4, 3.30, [
     [{ k: "circle", x: 0.14, f: "B91C1C" }, { k: "circle", x: 0.58, f: "B91C1C" }, { k: "square", x: 1.02, f: "0070C0" }, { k: "square", x: 1.44, f: "0070C0" }],
     [{ k: "square", x: 0.50, f: "0070C0" }, { k: "square", x: 1.04, f: "0070C0" }],
@@ -157,7 +161,7 @@ async function buildLevel(levelKey) {
   tx = kit.addPrompt(p2, pres, L, g2.cx, 5.36, g2.cw, 5, "Finish drawing the following pictures. Color hidden triangles, circles, and squares.", { h: 0.40 });
   kit.addCard(p2, pres, L, tx, 5.86, g2.rightEdge - tx, 1.94);
   // p5_half_draw.png: 585 x 195 -> w = 5.10, h = 1.70
-  p2.addImage({ path: path.join(ASSETS, "p5_half_draw.png"), x: tx + 0.75, y: 5.98, w: 5.10, h: 1.70 });
+  kit.addImageFit(p2, path.join(ASSETS, "p5_half_draw.png"), tx + 0.26, 5.96, 6.08, 1.74);
 
   kit.addHLine(p2, pres, L, g2.cx, 7.98, g2.cw);
 
@@ -202,13 +206,12 @@ async function buildLevel(levelKey) {
   const p3 = pres.addSlide({ masterName });
   const g3 = kit.addPageChrome(p3, pres, L, LESSON_NUM, LESSON_TITLE, 3, "classwork");
   tx = kit.addPrompt(p3, pres, L, g3.cx, 1.04, g3.cw, 7, "Show which mittens should be worn on the right hand and which on the left.", { isChallenge: isAdv });
-  kit.addCard(p3, pres, L, tx, 1.54, g3.rightEdge - tx, 2.70);
-  // p7_mittens.png: 519 x 165 -> w = 6.24, h = 1.98
-  p3.addImage({ path: path.join(ASSETS, "p7_mittens.png"), x: tx + 0.18, y: 1.90, w: 6.24, h: 1.98 });
+  kit.addCard(p3, pres, L, tx, 1.54, g3.rightEdge - tx, 3.60);
+  kit.addImageFit(p3, path.join(ASSETS, "p7_mittens.png"), tx + 0.14, 1.84, 6.32, 3.00);
   p3.addNotes(
-    "#7 Answer key: Look at which side the thumb points (with palms facing us, thumbs point outward!):\n" +
-    "  LEFT hand (left on page): blue diamond mitten (far left), pink stripe mitten (mid-left), green flower mitten (mid-right, rotated).\n" +
-    "  RIGHT hand (right on page): green flower mitten (top-center), pink stripe mitten (top-right), blue diamond mitten (far right)."
+    "#7 Answer key (palms facing us, thumbs point outward!):\n" +
+    "  LEFT hand (left palm, thumb on left): slot 1 (blue diamond), slot 3 (pink striped), slot 5 (green flower).\n" +
+    "  RIGHT hand (right palm, thumb on right): slot 2 (green flower), slot 4 (blue diamond - shown with starter arrow), slot 6 (pink striped)."
   );
 
   // =========================================================
@@ -225,11 +228,11 @@ async function buildLevel(levelKey) {
   // HW #1 (Orig #8): Find the animals in the middle and circle them in red.
   tx = kit.addPrompt(p5, pres, L, g5.cx, 1.00, g5.cw, 1, "Find the animals in the middle and circle them in red.");
   kit.addCard(p5, pres, L, tx, 1.44, 2.50, 0.96);
-  p5.addImage({ path: path.join(ASSETS, "p8_row1.png"), x: tx + 0.10, y: 1.62, w: 2.30, h: 0.57 });
+  kit.addImageFit(p5, path.join(ASSETS, "p8_row1.png"), tx + 0.10, 1.52, 2.30, 0.80);
   kit.addCard(p5, pres, L, tx + 2.68, 1.44, 3.92, 0.96);
-  p5.addImage({ path: path.join(ASSETS, "p8_row2.png"), x: tx + 2.80, y: 1.60, w: 3.68, h: 0.64 });
-  kit.addCard(p5, pres, L, tx, 2.54, 6.60, 0.96);
-  p5.addImage({ path: path.join(ASSETS, "p8_row3.png"), x: tx + 0.16, y: 2.71, w: 6.28, h: 0.62 });
+  kit.addImageFit(p5, path.join(ASSETS, "p8_row2.png"), tx + 2.80, 1.52, 3.68, 0.80);
+  kit.addCard(p5, pres, L, tx, 2.54, 6.60, 1.04);
+  kit.addImageFit(p5, path.join(ASSETS, "p8_row3.png"), tx + 0.14, 2.60, 6.32, 0.92);
 
   kit.addHLine(p5, pres, L, g5.cx, 3.74, g5.cw);
 
@@ -239,12 +242,12 @@ async function buildLevel(levelKey) {
   const bx9 = tx + 0.14;
   // Row 1: [flag, pineapple, flower] - [flower, pineapple] = [ ]
   drawEqRow(p5, pres, L, bx9, 4.54, [[], [], []], "−", "=");
-  p5.addImage({ path: path.join(ASSETS, "p9_icons_3.png"), x: bx9 + 0.16, y: 4.72, w: 1.56, h: 0.38 });
-  p5.addImage({ path: path.join(ASSETS, "p9_icons_2.png"), x: bx9 + 2.56, y: 4.68, w: 1.18, h: 0.46 });
+  kit.addImageFit(p5, path.join(ASSETS, "p9_icons_3.png"), bx9 + 0.12, 4.62, 1.64, 0.56);
+  kit.addImageFit(p5, path.join(ASSETS, "p9_icons_2.png"), bx9 + 2.34, 4.62, 1.64, 0.56);
   // Row 2: [flag, pineapple, flower] - [flag] = [ ]
   drawEqRow(p5, pres, L, bx9, 5.36, [[], [], []], "−", "=");
-  p5.addImage({ path: path.join(ASSETS, "p9_icons_3.png"), x: bx9 + 0.16, y: 5.54, w: 1.56, h: 0.38 });
-  p5.addImage({ path: path.join(ASSETS, "p9_icon_flag.png"), x: bx9 + 2.94, y: 5.51, w: 0.44, h: 0.42 });
+  kit.addImageFit(p5, path.join(ASSETS, "p9_icons_3.png"), bx9 + 0.12, 5.44, 1.64, 0.56);
+  kit.addImageFit(p5, path.join(ASSETS, "p9_icon_flag.png"), bx9 + 2.34, 5.46, 1.64, 0.52);
   // Row 3: [yellow sq, blue tri, red tri, green circ] - [yellow sq, green circ] = [ ]
   drawEqRow(p5, pres, L, bx9, 6.18, [
     [{ k: "square", x: 0.14, f: "FACC15" }, { k: "triangle", x: 0.58, f: "0070C0" }, { k: "triangle", x: 1.02, f: "B91C1C" }, { k: "circle", x: 1.44, f: "15803D" }],

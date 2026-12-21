@@ -234,11 +234,18 @@ function addHomeworkDivider(pres, masterName, L, lessonNum, lessonTitle, pageNum
 function addPrompt(slide, pres, L, x, y, w, num, text, opts = {}) {
   const tx = addQuestionBadge(slide, pres, L, x, y, num, Boolean(opts.isChallenge));
   const fs = opts.fontSize || 11.6;
-  const h = opts.h || 0.34;
+  const textW = x + w - tx;
+  // Estimate true wrapped line count for Poppins Bold at fs pt (avg glyph ~0.55 * fs / 72 in)
+  const charsPerLine = Math.floor(textW / ((fs * 0.56) / 72));
+  const isSingleLine = text.length <= charsPerLine && !text.includes("\n");
+  const h = isSingleLine ? 0.34 : Math.max(opts.h || 0.44, 0.42);
   slide.addText(text, {
-    x: tx, y: y + (h <= 0.36 ? 0.01 : -0.02), w: x + w - tx, h,
+    x: tx,
+    y: isSingleLine ? y : y + 0.03,
+    w: textW,
+    h,
     fontFace: HEAD_FONT, fontSize: fs, bold: true, color: L.ink,
-    valign: h <= 0.36 ? "middle" : "top",
+    valign: isSingleLine ? "middle" : "top",
     lineSpacing: opts.lineSpacing || 15,
     margin: 0, isTextBox: true,
   });
@@ -327,8 +334,48 @@ async function saveClean(pres, outPath) {
   fs.writeFileSync(outPath, buf);
 }
 
+/**
+ * Read exact pixel dimensions from PNG or JPEG header (pure Node, zero extra deps).
+ */
+function getImageSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf[0] === 0x89 && buf[1] === 0x50) {
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  }
+  if (buf[0] === 0xFF && buf[1] === 0xD8) {
+    let i = 2;
+    while (i < buf.length) {
+      if (buf[i] !== 0xFF) break;
+      const marker = buf[i + 1];
+      if (marker === 0xC0 || marker === 0xC2) {
+        return { h: buf.readUInt16BE(i + 5), w: buf.readUInt16BE(i + 7) };
+      }
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+  }
+  return { w: 1, h: 1 };
+}
+
+/**
+ * Place an image strictly preserving its true native aspect ratio inside (x, y, maxW, maxH).
+ */
+function addImageFit(slide, filePath, x, y, maxW, maxH, align = "center", valign = "middle") {
+  const { w: iw, h: ih } = getImageSize(filePath);
+  const scale = Math.min(maxW / iw, maxH / ih);
+  const nw = iw * scale;
+  const nh = ih * scale;
+  let nx = x;
+  if (align === "center") nx = x + (maxW - nw) / 2;
+  else if (align === "right") nx = x + (maxW - nw);
+  let ny = y;
+  if (valign === "middle") ny = y + (maxH - nh) / 2;
+  else if (valign === "bottom") ny = y + (maxH - nh);
+  slide.addImage({ path: filePath, x: nx, y: ny, w: nw, h: nh });
+  return { x: nx, y: ny, w: nw, h: nh };
+}
+
 module.exports = {
   TOOLS_DIR, REPO_ROOT, HEAD_FONT, BODY_FONT, LEVELS,
   outPathFor, createPres, addPageChrome, addOpener, addQuestionBadge,
-  addHomeworkDivider, addPrompt, addCard, addHLine, drawGeo, addSignBox, saveClean,
+  addHomeworkDivider, addPrompt, addCard, addHLine, drawGeo, addSignBox, saveClean, addImageFit,
 };
