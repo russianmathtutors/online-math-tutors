@@ -58,11 +58,11 @@ const LEVELS = {
   },
 };
 
-function outPathFor(levelKey, filename) {
+function outPathFor(levelKey, filename, lessonFolder = "Lessons 1-10") {
   const folder = levelKey === "regular"
     ? "Russian Math (BYOM Regular)"
     : "Russian Math (BYOM Advanced)";
-  return path.join(REPO_ROOT, folder, "Kindergarten", "Lessons 1-10", filename);
+  return path.join(REPO_ROOT, folder, "Kindergarten", lessonFolder, filename);
 }
 
 function createPres(levelKey, title, subject) {
@@ -160,14 +160,16 @@ function addPageChrome(slide, pres, L, lessonNum, lessonTitle, pageNum, section 
     align: "center", valign: "middle", margin: 0, rotate: verso ? 90 : 270, isTextBox: true,
   });
 
-  // Main-body footer
-  const footerLeft = verso ? 1.17 : 0.65;
-  const footerW = verso ? 6.68 : 7.20;
+  // Main-body footer (auto-scales slightly on long titles so verso footers never wrap to 2 lines)
+  const footerLeft = verso ? 1.05 : 0.65;
+  const footerW = verso ? 6.82 : 7.20;
+  const footerText = `Russian Math Tutors  ·  Build Your Own Math  ·  Grade K (${L.levelTitle})  ·  Lesson ${lessonNum}: ${lessonTitle}`;
+  const footerFs = footerText.length > 112 ? 7.6 : footerText.length > 100 ? 8.0 : 8.5;
   slide.addText(
-    `Russian Math Tutors  ·  Build Your Own Math  ·  Grade K (${L.levelTitle})  ·  Lesson ${lessonNum}: ${lessonTitle}`,
+    footerText,
     {
       x: footerLeft, y: 10.40, w: footerW, h: 0.26,
-      fontFace: BODY_FONT, fontSize: 8.5, color: L.muted,
+      fontFace: BODY_FONT, fontSize: footerFs, color: L.muted,
       valign: "middle", margin: 0, isTextBox: true,
     }
   );
@@ -235,13 +237,13 @@ function addPrompt(slide, pres, L, x, y, w, num, text, opts = {}) {
   const tx = addQuestionBadge(slide, pres, L, x, y, num, Boolean(opts.isChallenge));
   const fs = opts.fontSize || 11.6;
   const textW = x + w - tx;
-  // Estimate true wrapped line count for Poppins Bold at fs pt (avg glyph ~0.55 * fs / 72 in)
-  const charsPerLine = Math.floor(textW / ((fs * 0.56) / 72));
+  // Accurate Poppins Bold avg glyph width (~0.465 * fs / 72 in) so single-line prompts center dead-middle with the badge
+  const charsPerLine = Math.floor(textW / ((fs * 0.465) / 72));
   const isSingleLine = text.length <= charsPerLine && !text.includes("\n");
   const h = isSingleLine ? 0.34 : Math.max(opts.h || 0.44, 0.42);
   slide.addText(text, {
     x: tx,
-    y: isSingleLine ? y : y + 0.03,
+    y: isSingleLine ? y : y + 0.01,
     w: textW,
     h,
     fontFace: HEAD_FONT, fontSize: fs, bold: true, color: L.ink,
@@ -303,6 +305,7 @@ function addSignBox(slide, pres, L, x, y, sz, symbol = "") {
 }
 
 async function saveClean(pres, outPath) {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   await pres.writeFile({ fileName: outPath });
   const zip = await JSZip.loadAsync(fs.readFileSync(outPath));
   if (zip.files["docProps/app.xml"]) {
